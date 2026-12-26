@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>TeachFlow - Teacher App</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    header {
+      background: #0f172a;
+      color: white;
+      padding: 24px 18px;
+      border-radius: 0 0 22px 22px;
+    }
+    header h1 { margin: 0; color: #60a5fa; }
+    main { padding: 18px; }
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 12px 0;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px #00000010;
+    }
+    .number { font-size: 28px; font-weight: bold; }
+    button {
+      background: #2563eb;
+      color: white;
+      border: 0;
+      padding: 12px 18px;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TeachFlow</h1>
+    <p>Teacher Management System</p>
+    <small>Developed by S S A Shourob</small>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>স্বাগতম!</h2>
+      <p>আপনার শিক্ষক ব্যবস্থাপনা অ্যাপে স্বাগতম।</p>
+    </div>
+
+    <div class="card">
+      <p>মোট শিক্ষার্থী</p>
+      <div class="number" id="students">0</div>
+    </div>
+
+    <div class="card">
+      <p>আজকের উপস্থিতি</p>
+      <div class="number">0</div>
+    </div>
+
+    <div class="card">
+      <p>মাসিক বেতন সংগ্রহ</p>
+      <div class="number">৳0</div>
+    </div>
+
+    <div class="card">
+      <h3>শিক্ষার্থী ব্যবস্থাপনা</h3>
+      <button onclick="alert('পরবর্তী ধাপে চালু হবে')">
+        শিক্ষার্থী যোগ করুন
+      </button>
+    </div>
+  </main>
+</body>
+</html>
