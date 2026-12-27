@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -17,10 +18,11 @@ input,select{width:100%}
 button{background:#172744;color:white;border:0;cursor:pointer}
 .gold{background:#bd913b}
 .red{background:#a83232}
+.green{background:#18734b}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .stat{background:#172744;color:white;padding:15px;border-radius:10px}
 .stat b{font-size:24px;display:block;color:#f2cb72}
-.student{border-bottom:1px solid #eee;padding:10px 0}
+.student{border-bottom:1px solid #eee;padding:12px 0}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1}
 small{color:#687386}
@@ -33,8 +35,9 @@ small{color:#687386}
 <small>Developed by S S A Shourob</small>
 </header>
 <main>
+
 <div class="card">
-<h2>ব্যবহারের ধরন / Account Type</h2>
+<h2>ব্যবহারের ধরন</h2>
 <select id="mode" onchange="save()">
 <option>Home Tutor / Private Teacher</option>
 <option>Coaching / School</option>
@@ -47,33 +50,39 @@ small{color:#687386}
 </div>
 
 <div class="card">
-<h2>শিক্ষার্থী যোগ করুন</h2>
+<h2 id="formTitle">শিক্ষার্থী যোগ করুন</h2>
 <input id="name" placeholder="শিক্ষার্থীর নাম">
 <div class="row">
 <input id="className" placeholder="শ্রেণি / ব্যাচ">
 <input id="roll" placeholder="রোল">
 </div>
 <input id="guardian" placeholder="অভিভাবকের নাম">
-<input id="phone" placeholder="মোবাইল নম্বর">
-<input id="monthly" type="number" placeholder="মাসিক বেতন">
-<button class="gold" onclick="addStudent()">+ শিক্ষার্থী যোগ করুন</button>
+<input id="phone" placeholder="অভিভাবকের মোবাইল নম্বর">
+<label>জন্মতারিখ</label>
+<input id="birthDate" type="date">
+<label>ভর্তির তারিখ</label>
+<input id="admissionDate" type="date">
+<input id="monthly" type="number" min="0" placeholder="মাসিক বেতন">
+<button class="gold" onclick="addStudent()" id="saveStudent">+ শিক্ষার্থী যোগ করুন</button>
+<button onclick="cancelEdit()" id="cancelEdit" hidden>বাতিল</button>
 </div>
 
 <div class="card">
 <h2>শিক্ষার্থী তালিকা</h2>
+<input id="search" placeholder="নাম বা শ্রেণি দিয়ে খুঁজুন" oninput="renderStudents()">
 <div id="students"></div>
 </div>
 
 <div class="card">
 <h2>উপস্থিতি</h2>
-<input type="date" id="attDate">
+<input type="date" id="attDate" onchange="renderAttendance()">
 <div id="attendance"></div>
 </div>
 
 <div class="card">
 <h2>ফি জমা</h2>
 <select id="feeStudent"></select>
-<input type="number" id="feeAmount" placeholder="জমার পরিমাণ">
+<input type="number" id="feeAmount" min="1" placeholder="জমার পরিমাণ">
 <button class="gold" onclick="addFee()">ফি জমা সংরক্ষণ</button>
 </div>
 
@@ -85,7 +94,7 @@ small{color:#687386}
 <div class="card">
 <h2>ডাটা ব্যাকআপ</h2>
 <button onclick="backup()">ব্যাকআপ ডাউনলোড</button>
-<button class="red" onclick="restore()">ব্যাকআপ ফিরিয়ে আনুন</button>
+<button class="green" onclick="restore()">ব্যাকআপ ফিরিয়ে আনুন</button>
 <input type="file" id="backupFile" accept=".json" hidden>
 </div>
 
@@ -96,44 +105,90 @@ small{color:#687386}
 </main>
 
 <script>
-let data=JSON.parse(localStorage.getItem("teachflowData")||'{"students":[],"attendance":{},"payments":[]}');
+let data;
+try{
+ data=JSON.parse(localStorage.getItem("teachflowData"))||{};
+}catch(e){data={};}
+data.students=Array.isArray(data.students)?data.students:[];
+data.attendance=data.attendance||{};
+data.payments=Array.isArray(data.payments)?data.payments:[];
 
+let editingId=null;
+
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
 function save(){
  data.mode=document.getElementById("mode").value;
  localStorage.setItem("teachflowData",JSON.stringify(data));
  render();
 }
+function value(id){
+ return document.getElementById(id).value.trim();
+}
 function addStudent(){
- let n=document.getElementById("name").value.trim();
- if(!n){alert("শিক্ষার্থীর নাম লিখুন");return}
- data.students.push({
- id:Date.now(),name:n,
- className:document.getElementById("className").value,
- roll:document.getElementById("roll").value,
- guardian:document.getElementById("guardian").value,
- phone:document.getElementById("phone").value,
- monthly:Number(document.getElementById("monthly").value)||0
- });
- ["name","className","roll","guardian","phone","monthly"].forEach(x=>document.getElementById(x).value="");
+ let n=value("name");
+ if(!n){alert("শিক্ষার্থীর নাম লিখুন");return;}
+
+ let student={
+ name:n,
+ className:value("className"),
+ roll:value("roll"),
+ guardian:value("guardian"),
+ phone:value("phone"),
+ birthDate:value("birthDate"),
+ admissionDate:value("admissionDate"),
+ monthly:Number(value("monthly"))||0
+ };
+
+ if(editingId!==null){
+ let old=data.students.find(s=>s.id===editingId);
+ if(old)Object.assign(old,student);
+ }else{
+ student.id=Date.now();
+ data.students.push(student);
+ }
+
+ clearForm();
  save();
 }
+function editStudent(id){
+ let s=data.students.find(x=>x.id===id);
+ if(!s)return;
+ editingId=id;
+ document.getElementById("formTitle").textContent="শিক্ষার্থীর তথ্য সম্পাদনা";
+ document.getElementById("saveStudent").textContent="পরিবর্তন সংরক্ষণ";
+ document.getElementById("cancelEdit").hidden=false;
+ ["name","className","roll","guardian","phone","birthDate","admissionDate","monthly"].forEach(k=>{
+ document.getElementById(k).value=s[k]??"";
+ });
+ window.scrollTo(0,0);
+}
+function clearForm(){
+ ["name","className","roll","guardian","phone","birthDate","admissionDate","monthly"].forEach(k=>document.getElementById(k).value="");
+ editingId=null;
+ document.getElementById("formTitle").textContent="শিক্ষার্থী যোগ করুন";
+ document.getElementById("saveStudent").textContent="+ শিক্ষার্থী যোগ করুন";
+ document.getElementById("cancelEdit").hidden=true;
+}
+function cancelEdit(){clearForm();}
 function removeStudent(id){
  if(!confirm("শিক্ষার্থী মুছে ফেলবেন?"))return;
  data.students=data.students.filter(s=>s.id!==id);
  save();
 }
 function mark(id,status){
- let date=document.getElementById("attDate").value;
+ let date=value("attDate");
  if(!date)return alert("তারিখ নির্বাচন করুন");
  data.attendance[date]=data.attendance[date]||{};
  data.attendance[date][id]=status;
  save();
 }
 function addFee(){
- let id=Number(document.getElementById("feeStudent").value);
- let amount=Number(document.getElementById("feeAmount").value);
+ let id=Number(value("feeStudent"));
+ let amount=Number(value("feeAmount"));
  if(!id||amount<=0)return alert("শিক্ষার্থী ও টাকার পরিমাণ দিন");
- data.payments.push({id,amount,date:new Date().toISOString().slice(0,10)});
+ data.payments.push({id,amount,date:today()});
  document.getElementById("feeAmount").value="";
  save();
  alert("ফি জমা সংরক্ষণ হয়েছে");
@@ -150,50 +205,72 @@ function restore(){
  document.getElementById("backupFile").click();
 }
 document.getElementById("backupFile").addEventListener("change",e=>{
- let file=e.target.files[0];if(!file)return;
+ let file=e.target.files[0];
+ if(!file)return;
  let reader=new FileReader();
  reader.onload=()=>{
  try{
  let d=JSON.parse(reader.result);
  if(!Array.isArray(d.students)||!Array.isArray(d.payments))throw Error();
- data=d;save();alert("ব্যাকআপ ফিরিয়ে আনা হয়েছে");
- }catch(err){alert("সঠিক ব্যাকআপ ফাইল নয়")}
+ if(!confirm("বর্তমান ডাটার বদলে ব্যাকআপের ডাটা বসবে। চালিয়ে যাবেন?"))return;
+ data=d;
+ data.attendance=data.attendance||{};
+ save();
+ alert("ব্যাকআপ ফিরিয়ে আনা হয়েছে");
+ }catch(err){alert("সঠিক ব্যাকআপ ফাইল নয়");}
  };
  reader.readAsText(file);
 });
 function escapeHTML(s){
- return String(s||"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function renderStudents(){
+ let q=value("search").toLowerCase();
+ let list=data.students.filter(s=>
+ (s.name||"").toLowerCase().includes(q)||
+ (s.className||"").toLowerCase().includes(q)
+ );
+ document.getElementById("students").innerHTML=list.map(s=>
+ `<div class="student">
+ <b>${escapeHTML(s.name)}</b><br>
+ <small>শ্রেণি: ${escapeHTML(s.className||"-")} | রোল: ${escapeHTML(s.roll||"-")}</small><br>
+ <small>ভর্তির তারিখ: ${escapeHTML(s.admissionDate||"আগের রেকর্ডে নেই")}</small><br>
+ <small>জন্মতারিখ: ${escapeHTML(s.birthDate||"-")}</small><br>
+ <small>অভিভাবক: ${escapeHTML(s.guardian||"-")} | ${escapeHTML(s.phone||"-")}</small><br>
+ <small>মাসিক বেতন: ৳${Number(s.monthly)||0}</small><br>
+ <button class="gold" onclick="editStudent(${s.id})">সম্পাদনা</button>
+ <button class="red" onclick="removeStudent(${s.id})">মুছুন</button>
+ </div>`
+ ).join("")||"কোনো শিক্ষার্থী পাওয়া যায়নি";
+}
+function renderAttendance(){
+ let date=value("attDate");
+ document.getElementById("attendance").innerHTML=data.students.map(s=>
+ `<div class="student">${escapeHTML(s.name)}
+ <div class="row">
+ <button class="green" onclick="mark(${s.id},'উপস্থিত')">উপস্থিত</button>
+ <button class="red" onclick="mark(${s.id},'অনুপস্থিত')">অনুপস্থিত</button>
+ </div>
+ <small>${escapeHTML((data.attendance[date]||{})[s.id]||"এখনো দেওয়া হয়নি")}</small>
+ </div>`
+ ).join("")||"আগে শিক্ষার্থী যোগ করুন";
 }
 function render(){
  document.getElementById("mode").value=data.mode||"Home Tutor / Private Teacher";
  document.getElementById("total").textContent=data.students.length;
- document.getElementById("fees").textContent="৳"+data.payments.reduce((a,p)=>a+p.amount,0);
- document.getElementById("students").innerHTML=data.students.map(s=>
- `<div class="student"><b>${escapeHTML(s.name)}</b><br>
- <small>শ্রেণি: ${escapeHTML(s.className)} | রোল: ${escapeHTML(s.roll)} | মাসিক বেতন: ৳${s.monthly}</small><br>
- <small>অভিভাবক: ${escapeHTML(s.guardian)} | ${escapeHTML(s.phone)}</small><br>
- <button class="red" onclick="removeStudent(${s.id})">মুছুন</button></div>`
- ).join("")||"এখনো কোনো শিক্ষার্থী নেই";
-
+ document.getElementById("fees").textContent="৳"+data.payments.reduce((a,p)=>a+(Number(p.amount)||0),0);
  document.getElementById("feeStudent").innerHTML=
  '<option value="">শিক্ষার্থী নির্বাচন</option>'+
  data.students.map(s=>`<option value="${s.id}">${escapeHTML(s.name)}</option>`).join("");
-
- let date=document.getElementById("attDate").value;
- document.getElementById("attendance").innerHTML=data.students.map(s=>
- `<div class="student">${escapeHTML(s.name)}
- <div class="row">
- <button onclick="mark(${s.id},'উপস্থিত')">উপস্থিত</button>
- <button class="red" onclick="mark(${s.id},'অনুপস্থিত')">অনুপস্থিত</button>
- </div><small>${(data.attendance[date]||{})[s.id]||"এখনো দেওয়া হয়নি"}</small></div>`
- ).join("")||"আগে শিক্ষার্থী যোগ করুন";
-
  document.getElementById("history").innerHTML=data.payments.slice().reverse().map(p=>{
  let s=data.students.find(x=>x.id===p.id);
- return `<div class="student">${escapeHTML(s?s.name:"মুছে ফেলা শিক্ষার্থী")} — ৳${p.amount} — ${p.date}</div>`;
+ return `<div class="student">${escapeHTML(s?s.name:"মুছে ফেলা শিক্ষার্থী")} — ৳${p.amount} — ${escapeHTML(p.date)}</div>`;
  }).join("")||"কোনো ফি জমা নেই";
+ renderStudents();
+ renderAttendance();
 }
-document.getElementById("attDate").value=new Date().toISOString().slice(0,10);
+document.getElementById("attDate").value=today();
+if(!data.mode)data.mode="Home Tutor / Private Teacher";
 render();
 </script>
 </body>
