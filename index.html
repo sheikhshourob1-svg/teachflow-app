@@ -1,277 +1,813 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TeachFlow Professional</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeachFlow</title>
 <style>
+:root{
+  --bg:#f4f6fa;--card:#fff;--text:#202638;
+  --muted:#70798b;--gold:#c99b36;--dark:#172033;
+  --line:#e6e9ef;--green:#16865b;--red:#d94343;
+  --blue:#3977d5;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f4f8;color:#182238}
-header{background:#101c35;color:white;padding:20px}
-header h1{margin:0;color:#e6bd63}
-main{max-width:850px;margin:auto;padding:15px}
-.card{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}
-h2{font-size:18px;margin-top:0}
-input,select,button{padding:11px;border:1px solid #ccd2dc;border-radius:7px;font-size:15px;margin:4px 0;max-width:100%}
-input,select{width:100%}
-button{background:#172744;color:white;border:0;cursor:pointer}
-.gold{background:#bd913b}
-.red{background:#a83232}
-.green{background:#18734b}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#172744;color:white;padding:15px;border-radius:10px}
-.stat b{font-size:24px;display:block;color:#f2cb72}
-.student{border-bottom:1px solid #eee;padding:12px 0}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-small{color:#687386}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+}
+header{
+  background:var(--dark);color:white;padding:16px;
+  display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;z-index:5;
+}
+.brand{font-size:23px;font-weight:bold;color:#e8bd59}
+.brand small{display:block;font-size:10px;color:#ddd;font-weight:normal}
+.menu-btn{background:#303c53;color:white;border:0;padding:9px 13px;border-radius:8px}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+nav{width:210px;background:#202b40;padding:12px;flex-shrink:0}
+nav button{
+  display:block;width:100%;text-align:left;padding:12px;margin:3px 0;
+  border:0;border-radius:7px;background:transparent;color:#e9edf5;font-size:14px
+}
+nav button.active,nav button:hover{background:#3b4962;color:#f5ca69}
+main{padding:16px;width:100%;max-width:1200px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:21px;margin:5px 0 16px}
+h3{font-size:16px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);padding:15px;border-radius:12px;border:1px solid var(--line);margin-bottom:14px}
+.stat{font-size:25px;font-weight:bold;margin-top:8px}
+.muted{color:var(--muted);font-size:12px}
+.gold{color:var(--gold)}
+input,select,textarea{
+  width:100%;padding:11px;margin:5px 0 12px;
+  border:1px solid #dce1e9;border-radius:7px;font-size:14px;
+  background:white;color:var(--text)
+}
+label{font-size:13px;font-weight:bold}
+button{cursor:pointer;font-size:14px}
+.btn{border:0;border-radius:7px;padding:10px 14px;background:var(--dark);color:white;margin:3px 2px}
+.btn.goldbtn{background:var(--gold);color:#171717}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn.blue{background:var(--blue)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#f0f2f6}
+.table-wrap{overflow-x:auto}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf0f5;font-size:11px}
+.present{color:var(--green);font-weight:bold}
+.absent{color:var(--red);font-weight:bold}
+.due{color:var(--red);font-weight:bold}
+.notice{background:#fff8e7;border-left:4px solid var(--gold);padding:12px;border-radius:6px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
+@media(max-width:700px){
+  .layout{display:block}
+  nav{display:none;width:100%}
+  nav.show{display:block}
+  main{padding:12px}
+  header{padding:12px}
+  .brand{font-size:20px}
+  th,td{padding:8px 5px}
+}
+@media print{
+  header,nav,.no-print,footer{display:none!important}
+  body{background:white}
+  main{padding:0}
+  .page{display:none!important}
+  .page.active{display:block!important}
+  .card{border:0}
+}
 </style>
 </head>
 <body>
+
 <header>
-<h1>TeachFlow</h1>
-<small>Professional Teacher Management</small><br>
-<small>Developed by S S A Shourob</small>
+  <div class="brand">
+    TeachFlow
+    <small>Developed by S S A Shourob</small>
+  </div>
+  <button class="menu-btn" onclick="toggleMenu()">☰ মেনু</button>
 </header>
+
+<div class="layout">
+<nav id="sidebar">
+  <button class="active" onclick="showPage('dashboard',this)">🏠 ড্যাশবোর্ড</button>
+  <button onclick="showPage('students',this)">👨‍🎓 শিক্ষার্থী</button>
+  <button onclick="showPage('teachers',this)">👨‍🏫 শিক্ষক</button>
+  <button onclick="showPage('subjects',this)">📚 বিষয় ও শ্রেণি</button>
+  <button onclick="showPage('attendance',this)">📋 উপস্থিতি</button>
+  <button onclick="showPage('fees',this)">💰 বেতন</button>
+  <button onclick="showPage('exams',this)">📝 পরীক্ষা ও ফলাফল</button>
+  <button onclick="showPage('reports',this)">📊 রিপোর্ট</button>
+  <button onclick="showPage('settings',this)">⚙️ সেটিংস ও ব্যাকআপ</button>
+</nav>
+
 <main>
 
-<div class="card">
-<h2>ব্যবহারের ধরন</h2>
-<select id="mode" onchange="save()">
-<option>Home Tutor / Private Teacher</option>
-<option>Coaching / School</option>
-</select>
+<section id="dashboard" class="page active">
+  <h2>ড্যাশবোর্ড</h2>
+  <div class="grid">
+    <div class="card"><div class="muted">মোট শিক্ষার্থী</div><div class="stat" id="totalStudents">0</div></div>
+    <div class="card"><div class="muted">মোট শিক্ষক</div><div class="stat" id="totalTeachers">0</div></div>
+    <div class="card"><div class="muted">আজ উপস্থিত</div><div class="stat" id="todayPresent">0</div></div>
+    <div class="card"><div class="muted">মোট বকেয়া</div><div class="stat" id="totalDue">৳0</div></div>
+  </div>
+  <div class="card">
+    <h3>স্বাগতম TeachFlow-এ</h3>
+    <p class="muted">শিক্ষার্থী, শিক্ষক, উপস্থিতি, বেতন ও পরীক্ষার তথ্য এক জায়গায় পরিচালনা করুন।</p>
+  </div>
+  <div class="card">
+    <h3>৫ দিনের রিমাইন্ডার</h3>
+    <div id="reminders" class="muted">এখানে রিমাইন্ডার দেখা যাবে।</div>
+  </div>
+</section>
+
+<section id="students" class="page">
+  <h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
+  <div class="card">
+    <h3>নতুন শিক্ষার্থী ভর্তি</h3>
+    <input type="hidden" id="studentEditId">
+    <div class="form-grid">
+      <div><label>শিক্ষার্থীর নাম</label><input id="studentName" placeholder="নাম লিখুন"></div>
+      <div><label>মোবাইল নম্বর</label><input id="studentPhone" placeholder="মোবাইল নম্বর"></div>
+      <div><label>অভিভাবকের নাম</label><input id="guardianName" placeholder="অভিভাবকের নাম"></div>
+      <div><label>শ্রেণি / ব্যাচ</label><input id="studentClass" placeholder="যেমন: Class 5"></div>
+      <div><label>মাসিক বেতন</label><input id="studentFee" type="number" min="0" placeholder="টাকা"></div>
+      <div><label>ভর্তির তারিখ</label><input id="admissionDate" type="date"></div>
+    </div>
+    <button class="btn goldbtn" onclick="saveStudent()">শিক্ষার্থী সংরক্ষণ</button>
+    <button class="btn" onclick="clearStudentForm()">ফর্ম পরিষ্কার</button>
+  </div>
+  <div class="card">
+    <h3>শিক্ষার্থীর তালিকা</h3>
+    <input id="studentSearch" oninput="renderStudents()" placeholder="নাম বা আইডি দিয়ে খুঁজুন">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>নাম</th><th>শ্রেণি</th><th>বেতন</th><th>ভর্তির তারিখ</th><th>কাজ</th></tr></thead>
+        <tbody id="studentList"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="teachers" class="page">
+  <h2>শিক্ষক ব্যবস্থাপনা</h2>
+  <div class="card">
+    <h3>নতুন শিক্ষক যোগ করুন</h3>
+    <input type="hidden" id="teacherEditId">
+    <label>শিক্ষকের নাম</label><input id="teacherName" placeholder="নাম">
+    <label>মোবাইল নম্বর</label><input id="teacherPhone" placeholder="মোবাইল">
+    <label>বিষয়</label><input id="teacherSubject" placeholder="যেমন: গণিত">
+    <button class="btn goldbtn" onclick="saveTeacher()">শিক্ষক সংরক্ষণ</button>
+  </div>
+  <div class="card">
+    <h3>শিক্ষক তালিকা</h3>
+    <div class="table-wrap">
+      <table><thead><tr><th>ID</th><th>নাম</th><th>মোবাইল</th><th>বিষয়</th><th>কাজ</th></tr></thead>
+      <tbody id="teacherList"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="subjects" class="page">
+  <h2>বিষয় ও শ্রেণি</h2>
+  <div class="card">
+    <label>নতুন শ্রেণি / ব্যাচ</label>
+    <input id="newClass" placeholder="শ্রেণি বা ব্যাচের নাম">
+    <button class="btn goldbtn" onclick="addClass()">যোগ করুন</button>
+    <div id="classList"></div>
+  </div>
+  <div class="card">
+    <label>নতুন বিষয়</label>
+    <input id="newSubject" placeholder="বিষয়ের নাম">
+    <button class="btn goldbtn" onclick="addSubject()">যোগ করুন</button>
+    <div id="subjectList"></div>
+  </div>
+</section>
+
+<section id="attendance" class="page">
+  <h2>উপস্থিতি ব্যবস্থাপনা</h2>
+  <div class="card">
+    <label>তারিখ</label><input type="date" id="attendanceDate">
+    <label>শ্রেণি / ব্যাচ</label><select id="attendanceClass" onchange="renderAttendance()"><option value="">সব শ্রেণি</option></select>
+    <div id="attendanceList"></div>
+    <button class="btn green" onclick="saveAttendance()">উপস্থিতি সংরক্ষণ</button>
+  </div>
+</section>
+
+<section id="fees" class="page">
+  <h2>বেতন ব্যবস্থাপনা</h2>
+  <div class="card">
+    <h3>মাস নির্বাচন</h3>
+    <input type="month" id="feeMonth">
+    <button class="btn goldbtn" onclick="generateFees()">মাসিক বেতন তৈরি করুন</button>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table><thead><tr><th>শিক্ষার্থী</th><th>মাস</th><th>মোট</th><th>জমা</th><th>বকেয়া</th><th>কাজ</th></tr></thead>
+      <tbody id="feeList"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="exams" class="page">
+  <h2>পরীক্ষা ও ফলাফল</h2>
+  <div class="card">
+    <h3>নতুন পরীক্ষার ফলাফল</h3>
+    <label>শিক্ষার্থী</label><select id="examStudent"></select>
+    <label>পরীক্ষার নাম</label><input id="examName" placeholder="যেমন: মাসিক পরীক্ষা">
+    <label>বিষয়</label><input id="examSubject" placeholder="বিষয়">
+    <div class="form-grid">
+      <div><label>পূর্ণ নম্বর</label><input id="examTotal" type="number" value="100"></div>
+      <div><label>প্রাপ্ত নম্বর</label><input id="examMarks" type="number"></div>
+    </div>
+    <button class="btn goldbtn" onclick="saveExam()">ফলাফল সংরক্ষণ</button>
+  </div>
+  <div class="card">
+    <h3>ফলাফলের তালিকা</h3>
+    <div class="table-wrap">
+      <table><thead><tr><th>শিক্ষার্থী</th><th>পরীক্ষা</th><th>বিষয়</th><th>নম্বর</th><th>গ্রেড</th></tr></thead>
+      <tbody id="examList"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="reports" class="page">
+  <h2>রিপোর্ট</h2>
+  <div class="card">
+    <h3>মাসিক রিপোর্ট</h3>
+    <label>মাস নির্বাচন</label><input type="month" id="reportMonth">
+    <button class="btn blue" onclick="makeReport()">রিপোর্ট দেখুন</button>
+    <button class="btn goldbtn" onclick="window.print()">প্রিন্ট করুন</button>
+    <div id="reportOutput"></div>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <h2>সেটিংস ও ব্যাকআপ</h2>
+  <div class="card">
+    <h3>প্রতিষ্ঠানের ধরন</h3>
+    <select id="appMode">
+      <option value="tutor">Home Tutor / Private Teacher</option>
+      <option value="school">Coaching / School</option>
+    </select>
+    <label>প্রতিষ্ঠানের নাম</label>
+    <input id="institutionName" placeholder="প্রতিষ্ঠানের নাম">
+    <button class="btn goldbtn" onclick="saveSettings()">সেটিংস সংরক্ষণ</button>
+  </div>
+  <div class="card">
+    <h3>ডেটা ব্যাকআপ</h3>
+    <button class="btn blue" onclick="exportBackup()">Backup JSON ডাউনলোড</button>
+    <label>JSON Backup Restore</label>
+    <input type="file" id="restoreFile" accept=".json,application/json">
+    <button class="btn green" onclick="restoreBackup()">Restore করুন</button>
+  </div>
+</section></main>
 </div>
 
-<div class="grid">
-<div class="stat">মোট শিক্ষার্থী<b id="total">0</b></div>
-<div class="stat">মোট জমা ফি<b id="fees">৳0</b></div>
-</div>
-
-<div class="card">
-<h2 id="formTitle">শিক্ষার্থী যোগ করুন</h2>
-<input id="name" placeholder="শিক্ষার্থীর নাম">
-<div class="row">
-<input id="className" placeholder="শ্রেণি / ব্যাচ">
-<input id="roll" placeholder="রোল">
-</div>
-<input id="guardian" placeholder="অভিভাবকের নাম">
-<input id="phone" placeholder="অভিভাবকের মোবাইল নম্বর">
-<label>জন্মতারিখ</label>
-<input id="birthDate" type="date">
-<label>ভর্তির তারিখ</label>
-<input id="admissionDate" type="date">
-<input id="monthly" type="number" min="0" placeholder="মাসিক বেতন">
-<button class="gold" onclick="addStudent()" id="saveStudent">+ শিক্ষার্থী যোগ করুন</button>
-<button onclick="cancelEdit()" id="cancelEdit" hidden>বাতিল</button>
-</div>
-
-<div class="card">
-<h2>শিক্ষার্থী তালিকা</h2>
-<input id="search" placeholder="নাম বা শ্রেণি দিয়ে খুঁজুন" oninput="renderStudents()">
-<div id="students"></div>
-</div>
-
-<div class="card">
-<h2>উপস্থিতি</h2>
-<input type="date" id="attDate" onchange="renderAttendance()">
-<div id="attendance"></div>
-</div>
-
-<div class="card">
-<h2>ফি জমা</h2>
-<select id="feeStudent"></select>
-<input type="number" id="feeAmount" min="1" placeholder="জমার পরিমাণ">
-<button class="gold" onclick="addFee()">ফি জমা সংরক্ষণ</button>
-</div>
-
-<div class="card">
-<h2>ফি জমার ইতিহাস</h2>
-<div id="history"></div>
-</div>
-
-<div class="card">
-<h2>ডাটা ব্যাকআপ</h2>
-<button onclick="backup()">ব্যাকআপ ডাউনলোড</button>
-<button class="green" onclick="restore()">ব্যাকআপ ফিরিয়ে আনুন</button>
-<input type="file" id="backupFile" accept=".json" hidden>
-</div>
-
-<div class="card">
-<small>Powered by TeachFlow</small><br>
-<small>Developed by S S A Shourob</small>
-</div>
-</main>
+<footer>
+  Powered by TeachFlow<br>
+  Developed by S S A Shourob
+</footer>
 
 <script>
-let data;
-try{
- data=JSON.parse(localStorage.getItem("teachflowData"))||{};
-}catch(e){data={};}
-data.students=Array.isArray(data.students)?data.students:[];
-data.attendance=data.attendance||{};
-data.payments=Array.isArray(data.payments)?data.payments:[];
+const KEY = "teachflow_final_local_v1";
 
-let editingId=null;
+let db = JSON.parse(localStorage.getItem(KEY) || "null") || {
+  students: [],
+  teachers: [],
+  classes: [],
+  subjects: [],
+  attendance: [],
+  fees: [],
+  exams: [],
+  settings: {mode:"tutor",institution:""}
+};
+
+function saveDB(){
+  localStorage.setItem(KEY, JSON.stringify(db));
+  refreshAll();
+}
+
+function uid(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+}
+
+function esc(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function money(value){
+  return "৳" + Number(value || 0).toLocaleString("en-US");
+}
 
 function today(){
- return new Date().toISOString().slice(0,10);
+  return new Date().toISOString().slice(0,10);
 }
-function save(){
- data.mode=document.getElementById("mode").value;
- localStorage.setItem("teachflowData",JSON.stringify(data));
- render();
-}
-function value(id){
- return document.getElementById(id).value.trim();
-}
-function addStudent(){
- let n=value("name");
- if(!n){alert("শিক্ষার্থীর নাম লিখুন");return;}
 
- let student={
- name:n,
- className:value("className"),
- roll:value("roll"),
- guardian:value("guardian"),
- phone:value("phone"),
- birthDate:value("birthDate"),
- admissionDate:value("admissionDate"),
- monthly:Number(value("monthly"))||0
- };
+function showPage(id, btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("#sidebar button").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  document.getElementById("sidebar").classList.remove("show");
+  refreshAll();
+}
 
- if(editingId!==null){
- let old=data.students.find(s=>s.id===editingId);
- if(old)Object.assign(old,student);
- }else{
- student.id=Date.now();
- data.students.push(student);
- }
+function toggleMenu(){
+  document.getElementById("sidebar").classList.toggle("show");
+}
 
- clearForm();
- save();
+/* শিক্ষার্থী */
+
+function clearStudentForm(){
+  ["studentEditId","studentName","studentPhone","guardianName",
+   "studentClass","studentFee","admissionDate"].forEach(id=>{
+    document.getElementById(id).value="";
+  });
+  document.getElementById("admissionDate").value=today();
 }
-function editStudent(id){
- let s=data.students.find(x=>x.id===id);
- if(!s)return;
- editingId=id;
- document.getElementById("formTitle").textContent="শিক্ষার্থীর তথ্য সম্পাদনা";
- document.getElementById("saveStudent").textContent="পরিবর্তন সংরক্ষণ";
- document.getElementById("cancelEdit").hidden=false;
- ["name","className","roll","guardian","phone","birthDate","admissionDate","monthly"].forEach(k=>{
- document.getElementById(k).value=s[k]??"";
- });
- window.scrollTo(0,0);
+
+function saveStudent(){
+  const name=document.getElementById("studentName").value.trim();
+  const phone=document.getElementById("studentPhone").value.trim();
+  const guardian=document.getElementById("guardianName").value.trim();
+  const cls=document.getElementById("studentClass").value.trim();
+  const fee=Number(document.getElementById("studentFee").value);
+  const date=document.getElementById("admissionDate").value;
+  const editId=document.getElementById("studentEditId").value;
+
+  if(!name || !cls || !date){
+    alert("নাম, শ্রেণি ও ভর্তির তারিখ লিখুন।");
+    return;
+  }
+
+  if(editId){
+    const s=db.students.find(x=>x.id===editId);
+    if(s) Object.assign(s,{name,phone,guardian,cls,fee,date});
+  }else{
+    db.students.push({
+      id:uid(),
+      admissionId:"TF-"+Date.now().toString().slice(-7),
+      name,phone,guardian,cls,fee,date,active:true
+    });
+  }
+
+  clearStudentForm();
+  saveDB();
+  alert("শিক্ষার্থীর তথ্য সংরক্ষণ হয়েছে।");
 }
-function clearForm(){
- ["name","className","roll","guardian","phone","birthDate","admissionDate","monthly"].forEach(k=>document.getElementById(k).value="");
- editingId=null;
- document.getElementById("formTitle").textContent="শিক্ষার্থী যোগ করুন";
- document.getElementById("saveStudent").textContent="+ শিক্ষার্থী যোগ করুন";
- document.getElementById("cancelEdit").hidden=true;
-}
-function cancelEdit(){clearForm();}
-function removeStudent(id){
- if(!confirm("শিক্ষার্থী মুছে ফেলবেন?"))return;
- data.students=data.students.filter(s=>s.id!==id);
- save();
-}
-function mark(id,status){
- let date=value("attDate");
- if(!date)return alert("তারিখ নির্বাচন করুন");
- data.attendance[date]=data.attendance[date]||{};
- data.attendance[date][id]=status;
- save();
-}
-function addFee(){
- let id=Number(value("feeStudent"));
- let amount=Number(value("feeAmount"));
- if(!id||amount<=0)return alert("শিক্ষার্থী ও টাকার পরিমাণ দিন");
- data.payments.push({id,amount,date:today()});
- document.getElementById("feeAmount").value="";
- save();
- alert("ফি জমা সংরক্ষণ হয়েছে");
-}
-function backup(){
- let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- let a=document.createElement("a");
- a.href=URL.createObjectURL(blob);
- a.download="TeachFlow-Backup.json";
- a.click();
- URL.revokeObjectURL(a.href);
-}
-function restore(){
- document.getElementById("backupFile").click();
-}
-document.getElementById("backupFile").addEventListener("change",e=>{
- let file=e.target.files[0];
- if(!file)return;
- let reader=new FileReader();
- reader.onload=()=>{
- try{
- let d=JSON.parse(reader.result);
- if(!Array.isArray(d.students)||!Array.isArray(d.payments))throw Error();
- if(!confirm("বর্তমান ডাটার বদলে ব্যাকআপের ডাটা বসবে। চালিয়ে যাবেন?"))return;
- data=d;
- data.attendance=data.attendance||{};
- save();
- alert("ব্যাকআপ ফিরিয়ে আনা হয়েছে");
- }catch(err){alert("সঠিক ব্যাকআপ ফাইল নয়");}
- };
- reader.readAsText(file);
-});
-function escapeHTML(s){
- return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+
 function renderStudents(){
- let q=value("search").toLowerCase();
- let list=data.students.filter(s=>
- (s.name||"").toLowerCase().includes(q)||
- (s.className||"").toLowerCase().includes(q)
- );
- document.getElementById("students").innerHTML=list.map(s=>
- `<div class="student">
- <b>${escapeHTML(s.name)}</b><br>
- <small>শ্রেণি: ${escapeHTML(s.className||"-")} | রোল: ${escapeHTML(s.roll||"-")}</small><br>
- <small>ভর্তির তারিখ: ${escapeHTML(s.admissionDate||"আগের রেকর্ডে নেই")}</small><br>
- <small>জন্মতারিখ: ${escapeHTML(s.birthDate||"-")}</small><br>
- <small>অভিভাবক: ${escapeHTML(s.guardian||"-")} | ${escapeHTML(s.phone||"-")}</small><br>
- <small>মাসিক বেতন: ৳${Number(s.monthly)||0}</small><br>
- <button class="gold" onclick="editStudent(${s.id})">সম্পাদনা</button>
- <button class="red" onclick="removeStudent(${s.id})">মুছুন</button>
- </div>`
- ).join("")||"কোনো শিক্ষার্থী পাওয়া যায়নি";
+  const q=(document.getElementById("studentSearch").value||"").toLowerCase();
+  const list=db.students.filter(s=>
+    s.name.toLowerCase().includes(q) ||
+    s.admissionId.toLowerCase().includes(q)
+  );
+
+  document.getElementById("studentList").innerHTML=list.map(s=>`
+    <tr>
+      <td>${esc(s.admissionId)}</td>
+      <td>${esc(s.name)}</td>
+      <td>${esc(s.cls)}</td>
+      <td>${money(s.fee)}</td>
+      <td>${esc(s.date)}</td>
+      <td>
+        <button class="btn blue" onclick="editStudent('${s.id}')">Edit</button>
+        <button class="btn red" onclick="deleteStudent('${s.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="6">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>`;
 }
+
+function editStudent(id){
+  const s=db.students.find(x=>x.id===id);
+  if(!s) return;
+  document.getElementById("studentEditId").value=s.id;
+  document.getElementById("studentName").value=s.name;
+  document.getElementById("studentPhone").value=s.phone;
+  document.getElementById("guardianName").value=s.guardian;
+  document.getElementById("studentClass").value=s.cls;
+  document.getElementById("studentFee").value=s.fee;
+  document.getElementById("admissionDate").value=s.date;
+  window.scrollTo(0,0);
+}
+
+function deleteStudent(id){
+  if(!confirm("এই শিক্ষার্থী মুছে ফেলতে চান?")) return;
+  db.students=db.students.filter(s=>s.id!==id);
+  saveDB();
+}
+
+/* শিক্ষক */
+
+function saveTeacher(){
+  const name=document.getElementById("teacherName").value.trim();
+  const phone=document.getElementById("teacherPhone").value.trim();
+  const subject=document.getElementById("teacherSubject").value.trim();
+  const editId=document.getElementById("teacherEditId").value;
+
+  if(!name) return alert("শিক্ষকের নাম লিখুন।");
+
+  if(editId){
+    const t=db.teachers.find(x=>x.id===editId);
+    if(t) Object.assign(t,{name,phone,subject});
+  }else{
+    db.teachers.push({id:uid(),name,phone,subject});
+  }
+
+  document.getElementById("teacherEditId").value="";
+  document.getElementById("teacherName").value="";
+  document.getElementById("teacherPhone").value="";
+  document.getElementById("teacherSubject").value="";
+  saveDB();
+}
+
+function renderTeachers(){
+  document.getElementById("teacherList").innerHTML=db.teachers.map(t=>`
+    <tr>
+      <td>${esc(t.id.slice(-6))}</td>
+      <td>${esc(t.name)}</td>
+      <td>${esc(t.phone)}</td>
+      <td>${esc(t.subject)}</td>
+      <td>
+        <button class="btn blue" onclick="editTeacher('${t.id}')">Edit</button>
+        <button class="btn red" onclick="deleteTeacher('${t.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="5">কোনো শিক্ষক নেই।</td></tr>`;
+}
+
+function editTeacher(id){
+  const t=db.teachers.find(x=>x.id===id);
+  if(!t) return;
+  document.getElementById("teacherEditId").value=t.id;
+  document.getElementById("teacherName").value=t.name;
+  document.getElementById("teacherPhone").value=t.phone;
+  document.getElementById("teacherSubject").value=t.subject;
+  window.scrollTo(0,0);
+}
+
+function deleteTeacher(id){
+  if(!confirm("শিক্ষক মুছে ফেলতে চান?")) return;
+  db.teachers=db.teachers.filter(t=>t.id!==id);
+  saveDB();
+}
+
+/* শ্রেণি ও বিষয় */
+
+function addClass(){
+  const value=document.getElementById("newClass").value.trim();
+  if(!value) return alert("শ্রেণির নাম লিখুন।");
+  if(db.classes.includes(value)) return alert("এই শ্রেণি আগে থেকেই আছে।");
+  db.classes.push(value);
+  document.getElementById("newClass").value="";
+  saveDB();
+}
+
+function addSubject(){
+  const value=document.getElementById("newSubject").value.trim();
+  if(!value) return alert("বিষয়ের নাম লিখুন।");
+  if(db.subjects.includes(value)) return alert("এই বিষয় আগে থেকেই আছে।");
+  db.subjects.push(value);
+  document.getElementById("newSubject").value="";
+  saveDB();
+}
+
+function renderLists(){
+  document.getElementById("classList").innerHTML=db.classes.map((c,i)=>`
+    <p>${esc(c)}
+    <button class="btn red" onclick="removeClass(${i})">মুছুন</button></p>
+  `).join("");
+
+  document.getElementById("subjectList").innerHTML=db.subjects.map((s,i)=>`
+    <p>${esc(s)}
+    <button class="btn red" onclick="removeSubject(${i})">মুছুন</button></p>
+  `).join("");
+
+  const options=db.classes.map(c=>
+    `<option value="${esc(c)}">${esc(c)}</option>`
+  ).join("");
+
+  document.getElementById("attendanceClass").innerHTML=
+    `<option value="">সব শ্রেণি</option>`+options;
+}
+
+function removeClass(i){
+  if(!confirm("শ্রেণিটি মুছবেন?")) return;
+  db.classes.splice(i,1);
+  saveDB();
+}
+
+function removeSubject(i){
+  if(!confirm("বিষয়টি মুছবেন?")) return;
+  db.subjects.splice(i,1);
+  saveDB();
+}
+
+/* উপস্থিতি */
+
 function renderAttendance(){
- let date=value("attDate");
- document.getElementById("attendance").innerHTML=data.students.map(s=>
- `<div class="student">${escapeHTML(s.name)}
- <div class="row">
- <button class="green" onclick="mark(${s.id},'উপস্থিত')">উপস্থিত</button>
- <button class="red" onclick="mark(${s.id},'অনুপস্থিত')">অনুপস্থিত</button>
- </div>
- <small>${escapeHTML((data.attendance[date]||{})[s.id]||"এখনো দেওয়া হয়নি")}</small>
- </div>`
- ).join("")||"আগে শিক্ষার্থী যোগ করুন";
+  const date=document.getElementById("attendanceDate").value||today();
+  const cls=document.getElementById("attendanceClass").value;
+  const students=db.students.filter(s=>!cls||s.cls===cls);
+
+  document.getElementById("attendanceList").innerHTML=students.map(s=>{
+    const old=db.attendance.find(a=>a.studentId===s.id&&a.date===date);
+    const status=old?old.status:"Present";
+
+    return `
+      <div class="card">
+        <strong>${esc(s.name)}</strong>
+        <span class="muted">(${esc(s.cls)})</span>
+        <select data-student="${s.id}" class="attendance-status">
+          <option value="Present" ${status==="Present"?"selected":""}>উপস্থিত</option>
+          <option value="Absent" ${status==="Absent"?"selected":""}>অনুপস্থিত</option>
+          <option value="Leave" ${status==="Leave"?"selected":""}>ছুটি</option>
+        </select>
+      </div>
+    `;
+  }).join("") || "এই শ্রেণিতে কোনো শিক্ষার্থী নেই।";
 }
-function render(){
- document.getElementById("mode").value=data.mode||"Home Tutor / Private Teacher";
- document.getElementById("total").textContent=data.students.length;
- document.getElementById("fees").textContent="৳"+data.payments.reduce((a,p)=>a+(Number(p.amount)||0),0);
- document.getElementById("feeStudent").innerHTML=
- '<option value="">শিক্ষার্থী নির্বাচন</option>'+
- data.students.map(s=>`<option value="${s.id}">${escapeHTML(s.name)}</option>`).join("");
- document.getElementById("history").innerHTML=data.payments.slice().reverse().map(p=>{
- let s=data.students.find(x=>x.id===p.id);
- return `<div class="student">${escapeHTML(s?s.name:"মুছে ফেলা শিক্ষার্থী")} — ৳${p.amount} — ${escapeHTML(p.date)}</div>`;
- }).join("")||"কোনো ফি জমা নেই";
- renderStudents();
- renderAttendance();
+
+function saveAttendance(){
+  const date=document.getElementById("attendanceDate").value||today();
+
+  document.querySelectorAll(".attendance-status").forEach(el=>{
+    const studentId=el.dataset.student;
+    const old=db.attendance.find(a=>a.studentId===studentId&&a.date===date);
+
+    if(old) old.status=el.value;
+    else db.attendance.push({id:uid(),studentId,date,status:el.value});
+  });
+
+  saveDB();
+  alert("উপস্থিতি সংরক্ষণ হয়েছে।");
+}/* বেতন ব্যবস্থাপনা */
+
+function generateFees(){
+  const month=document.getElementById("feeMonth").value;
+  if(!month) return alert("মাস নির্বাচন করুন।");
+
+  let count=0;
+
+  db.students.forEach(s=>{
+    if(s.date.slice(0,7)>month) return;
+
+    const exists=db.fees.some(f=>
+      f.studentId===s.id && f.month===month
+    );
+
+    if(!exists){
+      db.fees.push({
+        id:uid(),
+        studentId:s.id,
+        month,
+        total:Number(s.fee||0),
+        paid:0
+      });
+      count++;
+    }
+  });
+
+  saveDB();
+  alert(count+" জনের বেতন তৈরি হয়েছে।");
 }
-document.getElementById("attDate").value=today();
-if(!data.mode)data.mode="Home Tutor / Private Teacher";
-render();
+
+function renderFees(){
+  document.getElementById("feeList").innerHTML=db.fees.map(f=>{
+    const s=db.students.find(x=>x.id===f.studentId);
+    const due=Math.max(0,f.total-f.paid);
+
+    return `<tr>
+      <td>${esc(s?s.name:"পুরোনো শিক্ষার্থী")}</td>
+      <td>${esc(f.month)}</td>
+      <td>${money(f.total)}</td>
+      <td>${money(f.paid)}</td>
+      <td class="due">${money(due)}</td>
+      <td><button class="btn green" onclick="payFee('${f.id}')">জমা</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="6">কোনো বেতনের তথ্য নেই।</td></tr>`;
+}
+
+function payFee(id){
+  const f=db.fees.find(x=>x.id===id);
+  if(!f) return;
+
+  const amount=Number(prompt("কত টাকা জমা হয়েছে?"));
+  if(!Number.isFinite(amount)||amount<=0) return;
+  if(amount>f.total-f.paid) return alert("বকেয়ার চেয়ে বেশি টাকা দেওয়া যাবে না।");
+
+  f.paid+=amount;
+  saveDB();
+  alert("বেতন জমা হয়েছে।");
+}
+
+/* পরীক্ষা ও ফলাফল */
+
+function grade(marks,total){
+  const p=total>0 ? marks/total*100 : 0;
+  if(p>=80) return "A+";
+  if(p>=70) return "A";
+  if(p>=60) return "A-";
+  if(p>=50) return "B";
+  if(p>=40) return "C";
+  if(p>=33) return "D";
+  return "F";
+}
+
+function saveExam(){
+  const studentId=document.getElementById("examStudent").value;
+  const name=document.getElementById("examName").value.trim();
+  const subject=document.getElementById("examSubject").value.trim();
+  const total=Number(document.getElementById("examTotal").value);
+  const marks=Number(document.getElementById("examMarks").value);
+
+  if(!studentId||!name||!subject||total<=0||marks<0||marks>total){
+    return alert("সঠিকভাবে সব তথ্য পূরণ করুন।");
+  }
+
+  db.exams.push({
+    id:uid(),studentId,name,subject,total,marks,
+    grade:grade(marks,total),date:today()
+  });
+
+  document.getElementById("examName").value="";
+  document.getElementById("examSubject").value="";
+  document.getElementById("examMarks").value="";
+  saveDB();
+  alert("ফলাফল সংরক্ষণ হয়েছে।");
+}
+
+function renderExams(){
+  const sel=document.getElementById("examStudent");
+  sel.innerHTML=db.students.map(s=>
+    `<option value="${s.id}">${esc(s.name)}</option>`
+  ).join("");
+
+  document.getElementById("examList").innerHTML=db.exams.map(e=>{
+    const s=db.students.find(x=>x.id===e.studentId);
+    return `<tr>
+      <td>${esc(s?s.name:"অজানা")}</td>
+      <td>${esc(e.name)}</td>
+      <td>${esc(e.subject)}</td>
+      <td>${e.marks}/${e.total}</td>
+      <td>${esc(e.grade)}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="5">কোনো ফলাফল নেই।</td></tr>`;
+}
+
+/* মাসিক রিপোর্ট */
+
+function makeReport(){
+  const month=document.getElementById("reportMonth").value;
+  if(!month) return alert("মাস নির্বাচন করুন।");
+
+  const fees=db.fees.filter(f=>f.month===month);
+  const total=fees.reduce((a,f)=>a+f.total,0);
+  const paid=fees.reduce((a,f)=>a+f.paid,0);
+  const due=total-paid;
+
+  const attendance=db.attendance.filter(a=>a.date.startsWith(month));
+  const present=attendance.filter(a=>a.status==="Present").length;
+  const absent=attendance.filter(a=>a.status==="Absent").length;
+
+  document.getElementById("reportOutput").innerHTML=`
+    <div class="card">
+      <h3>TeachFlow — মাসিক রিপোর্ট</h3>
+      <p>Developed by S S A Shourob</p>
+      <p>মাস: ${esc(month)}</p>
+      <p>মোট বেতন: ${money(total)}</p>
+      <p>জমা: ${money(paid)}</p>
+      <p>বকেয়া: ${money(due)}</p>
+      <p>উপস্থিতি: ${present} দিন-উপস্থিতি</p>
+      <p>অনুপস্থিতি: ${absent} দিন-অনুপস্থিতি</p>
+      <hr>
+      <p>Powered by TeachFlow</p>
+      <p>Developed by S S A Shourob</p>
+    </div>
+  `;
+}
+
+/* সেটিংস */
+
+function saveSettings(){
+  db.settings.mode=document.getElementById("appMode").value;
+  db.settings.institution=document.getElementById("institutionName").value.trim();
+  saveDB();
+  alert("সেটিংস সংরক্ষণ হয়েছে।");
+}
+
+function loadSettings(){
+  document.getElementById("appMode").value=db.settings.mode||"tutor";
+  document.getElementById("institutionName").value=db.settings.institution||"";
+}
+
+/* JSON ব্যাকআপ ও রিস্টোর */
+
+function exportBackup(){
+  const data=JSON.stringify(db,null,2);
+  const blob=new Blob([data],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="TeachFlow_Backup_"+today()+".json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function restoreBackup(){
+  const file=document.getElementById("restoreFile").files[0];
+  if(!file) return alert("আগে JSON ফাইল নির্বাচন করুন।");
+
+  const reader=new FileReader();
+  reader.onload=function(){
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data || !Array.isArray(data.students) ||
+         !Array.isArray(data.teachers) || !Array.isArray(data.fees)){
+        throw new Error("Invalid backup");
+      }
+
+      if(!confirm("বর্তমান তথ্যের জায়গায় ব্যাকআপের তথ্য বসবে। চালিয়ে যাবেন?")) return;
+
+      db={
+        students:data.students||[],
+        teachers:data.teachers||[],
+        classes:data.classes||[],
+        subjects:data.subjects||[],
+        attendance:data.attendance||[],
+        fees:data.fees||[],
+        exams:data.exams||[],
+        settings:data.settings||{mode:"tutor",institution:""}
+      };
+
+      saveDB();
+      loadSettings();
+      alert("ব্যাকআপ সফলভাবে Restore হয়েছে।");
+    }catch(e){
+      alert("এই JSON ব্যাকআপটি সঠিক নয়।");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ড্যাশবোর্ড ও রিমাইন্ডার */
+
+function renderDashboard(){
+  document.getElementById("totalStudents").textContent=db.students.length;
+  document.getElementById("totalTeachers").textContent=db.teachers.length;
+
+  const present=db.attendance.filter(a=>
+    a.date===today() && a.status==="Present"
+  ).length;
+  document.getElementById("todayPresent").textContent=present;
+
+  const due=db.fees.reduce((sum,f)=>sum+Math.max(0,f.total-f.paid),0);
+  document.getElementById("totalDue").textContent=money(due);
+
+  const now=new Date();
+  const reminders=db.students.filter(s=>{
+    const d=new Date(s.date+"T00:00:00");
+    const days=Math.floor((now-d)/86400000);
+    return days>=0 && days<=5;
+  });
+
+  document.getElementById("reminders").innerHTML=reminders.map(s=>
+    `<p>${esc(s.name)} — ভর্তি হয়েছে ${esc(s.date)}</p>`
+  ).join("") || "গত ৫ দিনের মধ্যে নতুন ভর্তি নেই।";
+}
+
+/* সব তথ্য আপডেট */
+
+function refreshAll(){
+  renderStudents();
+  renderTeachers();
+  renderLists();
+  renderAttendance();
+  renderFees();
+  renderExams();
+  renderDashboard();
+}
+
+document.getElementById("attendanceDate").value=today();
+document.getElementById("admissionDate").value=today();
+
+const currentMonth=today().slice(0,7);
+document.getElementById("feeMonth").value=currentMonth;
+document.getElementById("reportMonth").value=currentMonth;
+
+loadSettings();
+refreshAll();
+
 </script>
 </body>
 </html>
