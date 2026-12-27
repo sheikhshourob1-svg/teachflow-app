@@ -1,79 +1,200 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0f172a">
-  <title>TeachFlow - Teacher App</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-    }
-    header {
-      background: #0f172a;
-      color: white;
-      padding: 24px 18px;
-      border-radius: 0 0 22px 22px;
-    }
-    header h1 { margin: 0; color: #60a5fa; }
-    main { padding: 18px; }
-    .card {
-      background: white;
-      padding: 20px;
-      margin: 12px 0;
-      border-radius: 14px;
-      box-shadow: 0 2px 8px #00000010;
-    }
-    .number { font-size: 28px; font-weight: bold; }
-    button {
-      background: #2563eb;
-      color: white;
-      border: 0;
-      padding: 12px 18px;
-      border-radius: 9px;
-      font-size: 16px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeachFlow Professional</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f4f8;color:#182238}
+header{background:#101c35;color:white;padding:20px}
+header h1{margin:0;color:#e6bd63}
+main{max-width:850px;margin:auto;padding:15px}
+.card{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}
+h2{font-size:18px;margin-top:0}
+input,select,button{padding:11px;border:1px solid #ccd2dc;border-radius:7px;font-size:15px;margin:4px 0;max-width:100%}
+input,select{width:100%}
+button{background:#172744;color:white;border:0;cursor:pointer}
+.gold{background:#bd913b}
+.red{background:#a83232}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#172744;color:white;padding:15px;border-radius:10px}
+.stat b{font-size:24px;display:block;color:#f2cb72}
+.student{border-bottom:1px solid #eee;padding:10px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+small{color:#687386}
+</style>
 </head>
 <body>
-  <header>
-    <h1>TeachFlow</h1>
-    <p>Teacher Management System</p>
-    <small>Developed by S S A Shourob</small>
-  </header>
+<header>
+<h1>TeachFlow</h1>
+<small>Professional Teacher Management</small><br>
+<small>Developed by S S A Shourob</small>
+</header>
+<main>
+<div class="card">
+<h2>ব্যবহারের ধরন / Account Type</h2>
+<select id="mode" onchange="save()">
+<option>Home Tutor / Private Teacher</option>
+<option>Coaching / School</option>
+</select>
+</div>
 
-  <main>
-    <div class="card">
-      <h2>স্বাগতম!</h2>
-      <p>আপনার শিক্ষক ব্যবস্থাপনা অ্যাপে স্বাগতম।</p>
-    </div>
+<div class="grid">
+<div class="stat">মোট শিক্ষার্থী<b id="total">0</b></div>
+<div class="stat">মোট জমা ফি<b id="fees">৳0</b></div>
+</div>
 
-    <div class="card">
-      <p>মোট শিক্ষার্থী</p>
-      <div class="number" id="students">0</div>
-    </div>
+<div class="card">
+<h2>শিক্ষার্থী যোগ করুন</h2>
+<input id="name" placeholder="শিক্ষার্থীর নাম">
+<div class="row">
+<input id="className" placeholder="শ্রেণি / ব্যাচ">
+<input id="roll" placeholder="রোল">
+</div>
+<input id="guardian" placeholder="অভিভাবকের নাম">
+<input id="phone" placeholder="মোবাইল নম্বর">
+<input id="monthly" type="number" placeholder="মাসিক বেতন">
+<button class="gold" onclick="addStudent()">+ শিক্ষার্থী যোগ করুন</button>
+</div>
 
-    <div class="card">
-      <p>আজকের উপস্থিতি</p>
-      <div class="number">0</div>
-    </div>
+<div class="card">
+<h2>শিক্ষার্থী তালিকা</h2>
+<div id="students"></div>
+</div>
 
-    <div class="card">
-      <p>মাসিক বেতন সংগ্রহ</p>
-      <div class="number">৳0</div>
-    </div>
+<div class="card">
+<h2>উপস্থিতি</h2>
+<input type="date" id="attDate">
+<div id="attendance"></div>
+</div>
 
-    <div class="card">
-      <h3>শিক্ষার্থী ব্যবস্থাপনা</h3>
-      <button onclick="alert('পরবর্তী ধাপে চালু হবে')">
-        শিক্ষার্থী যোগ করুন
-      </button>
-    </div>
-  </main>
+<div class="card">
+<h2>ফি জমা</h2>
+<select id="feeStudent"></select>
+<input type="number" id="feeAmount" placeholder="জমার পরিমাণ">
+<button class="gold" onclick="addFee()">ফি জমা সংরক্ষণ</button>
+</div>
+
+<div class="card">
+<h2>ফি জমার ইতিহাস</h2>
+<div id="history"></div>
+</div>
+
+<div class="card">
+<h2>ডাটা ব্যাকআপ</h2>
+<button onclick="backup()">ব্যাকআপ ডাউনলোড</button>
+<button class="red" onclick="restore()">ব্যাকআপ ফিরিয়ে আনুন</button>
+<input type="file" id="backupFile" accept=".json" hidden>
+</div>
+
+<div class="card">
+<small>Powered by TeachFlow</small><br>
+<small>Developed by S S A Shourob</small>
+</div>
+</main>
+
+<script>
+let data=JSON.parse(localStorage.getItem("teachflowData")||'{"students":[],"attendance":{},"payments":[]}');
+
+function save(){
+ data.mode=document.getElementById("mode").value;
+ localStorage.setItem("teachflowData",JSON.stringify(data));
+ render();
+}
+function addStudent(){
+ let n=document.getElementById("name").value.trim();
+ if(!n){alert("শিক্ষার্থীর নাম লিখুন");return}
+ data.students.push({
+ id:Date.now(),name:n,
+ className:document.getElementById("className").value,
+ roll:document.getElementById("roll").value,
+ guardian:document.getElementById("guardian").value,
+ phone:document.getElementById("phone").value,
+ monthly:Number(document.getElementById("monthly").value)||0
+ });
+ ["name","className","roll","guardian","phone","monthly"].forEach(x=>document.getElementById(x).value="");
+ save();
+}
+function removeStudent(id){
+ if(!confirm("শিক্ষার্থী মুছে ফেলবেন?"))return;
+ data.students=data.students.filter(s=>s.id!==id);
+ save();
+}
+function mark(id,status){
+ let date=document.getElementById("attDate").value;
+ if(!date)return alert("তারিখ নির্বাচন করুন");
+ data.attendance[date]=data.attendance[date]||{};
+ data.attendance[date][id]=status;
+ save();
+}
+function addFee(){
+ let id=Number(document.getElementById("feeStudent").value);
+ let amount=Number(document.getElementById("feeAmount").value);
+ if(!id||amount<=0)return alert("শিক্ষার্থী ও টাকার পরিমাণ দিন");
+ data.payments.push({id,amount,date:new Date().toISOString().slice(0,10)});
+ document.getElementById("feeAmount").value="";
+ save();
+ alert("ফি জমা সংরক্ষণ হয়েছে");
+}
+function backup(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="TeachFlow-Backup.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+function restore(){
+ document.getElementById("backupFile").click();
+}
+document.getElementById("backupFile").addEventListener("change",e=>{
+ let file=e.target.files[0];if(!file)return;
+ let reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ let d=JSON.parse(reader.result);
+ if(!Array.isArray(d.students)||!Array.isArray(d.payments))throw Error();
+ data=d;save();alert("ব্যাকআপ ফিরিয়ে আনা হয়েছে");
+ }catch(err){alert("সঠিক ব্যাকআপ ফাইল নয়")}
+ };
+ reader.readAsText(file);
+});
+function escapeHTML(s){
+ return String(s||"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function render(){
+ document.getElementById("mode").value=data.mode||"Home Tutor / Private Teacher";
+ document.getElementById("total").textContent=data.students.length;
+ document.getElementById("fees").textContent="৳"+data.payments.reduce((a,p)=>a+p.amount,0);
+ document.getElementById("students").innerHTML=data.students.map(s=>
+ `<div class="student"><b>${escapeHTML(s.name)}</b><br>
+ <small>শ্রেণি: ${escapeHTML(s.className)} | রোল: ${escapeHTML(s.roll)} | মাসিক বেতন: ৳${s.monthly}</small><br>
+ <small>অভিভাবক: ${escapeHTML(s.guardian)} | ${escapeHTML(s.phone)}</small><br>
+ <button class="red" onclick="removeStudent(${s.id})">মুছুন</button></div>`
+ ).join("")||"এখনো কোনো শিক্ষার্থী নেই";
+
+ document.getElementById("feeStudent").innerHTML=
+ '<option value="">শিক্ষার্থী নির্বাচন</option>'+
+ data.students.map(s=>`<option value="${s.id}">${escapeHTML(s.name)}</option>`).join("");
+
+ let date=document.getElementById("attDate").value;
+ document.getElementById("attendance").innerHTML=data.students.map(s=>
+ `<div class="student">${escapeHTML(s.name)}
+ <div class="row">
+ <button onclick="mark(${s.id},'উপস্থিত')">উপস্থিত</button>
+ <button class="red" onclick="mark(${s.id},'অনুপস্থিত')">অনুপস্থিত</button>
+ </div><small>${(data.attendance[date]||{})[s.id]||"এখনো দেওয়া হয়নি"}</small></div>`
+ ).join("")||"আগে শিক্ষার্থী যোগ করুন";
+
+ document.getElementById("history").innerHTML=data.payments.slice().reverse().map(p=>{
+ let s=data.students.find(x=>x.id===p.id);
+ return `<div class="student">${escapeHTML(s?s.name:"মুছে ফেলা শিক্ষার্থী")} — ৳${p.amount} — ${p.date}</div>`;
+ }).join("")||"কোনো ফি জমা নেই";
+}
+document.getElementById("attDate").value=new Date().toISOString().slice(0,10);
+render();
+</script>
 </body>
 </html>
