@@ -311,7 +311,8 @@ footer{
 <!-- SETTINGS -->
 <section id="settings" class="page">
   <h3>সেটিংস ও Backup</h3>
-  <div class="card">
+  <div classShourob
+   >
     <label>ব্যবহারের ধরন</label>
     <select id="appMode" onchange="changeMode()">
       <option value="tutor">Private Teacher</option>
@@ -377,7 +378,17 @@ function esc(v){
 function money(v){
  return "৳"+Number(v||0).toFixed(2);
 }
-
+function printHeader(){
+ return `
+ <div style="text-align:center;font-family:Arial">
+  <h2>${esc(db.settings.institution||"প্রতিষ্ঠানের নাম নেই")}</h2>
+  <p>শিক্ষক / প্রধান শিক্ষক:
+  ${esc(db.settings.principal||"নাম দেওয়া হয়নি")}</p>
+  ${printHeader()}
+  <p>Developed by S S A Shourob</p>
+  <hr>
+ </div>`;
+}
 function today(){
  const d=new Date();
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -473,12 +484,36 @@ function renderStudents(){
 }
 
 function deleteStudent(id){
- if(!confirm("শিক্ষার্থী মুছে ফেলবেন?"))return;
- db.students=db.students.filter(s=>s.id!==id);
+ const s=db.students.find(x=>x.id===id);
+ if(!s)return;
+
+ const feeCount=db.fees.filter(f=>f.studentId===id).length;
+ const attCount=db.attendance.filter(a=>a.studentId===id).length;
+ const examCount=db.exams.filter(e=>e.studentId===id).length;
+
+ if(!confirm(
+  "শিক্ষার্থী: "+s.name+
+  "\nবেতন রেকর্ড: "+feeCount+
+  "\nউপস্থিতি রেকর্ড: "+attCount+
+  "\nপরীক্ষার রেকর্ড: "+examCount+
+  "\n\nশিক্ষার্থীর সব সংশ্লিষ্ট তথ্য মুছে যাবে।"+
+  "\nআগে Backup নিয়েছেন কি না নিশ্চিত করুন।"+
+  "\n\nমুছে ফেলবেন?"
+ ))return;
+
+ db.students=db.students.filter(x=>x.id!==id);
+ db.fees=db.fees.filter(x=>x.studentId!==id);
+ db.attendance=db.attendance.filter(x=>x.studentId!==id);
+ db.exams=db.exams.filter(x=>x.studentId!==id);
+
+ db.homework.forEach(h=>{
+  h.completed=(h.completed||[]).filter(x=>x!==id);
+ });
+
  saveDB();
  refreshAll();
+ alert("শিক্ষার্থীর তথ্য ও সংশ্লিষ্ট হিসাব মুছে ফেলা হয়েছে।");
 }
-
 /* =================================
    TEACHER MANAGEMENT
 ================================= */
@@ -764,7 +799,10 @@ function calculateFinalFee(){
 
  const paid=db.fees
   .filter(f=>f.studentId===id)
-  .reduce((sum,f)=>sum+f.paid,0);
+  const activeIds=new Set(db.students.map(s=>s.id));
+const due=db.fees
+ .filter(f=>activeIds.has(f.studentId))
+ .reduce((sum,f)=>sum+Math.max(0,f.total-f.paid),0);
 
  const due=total-paid;
 
