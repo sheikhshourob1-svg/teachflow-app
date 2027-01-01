@@ -881,6 +881,33 @@ tr:hover td{
 <section class="page" id="fees">
   <div class="page-heading">
     <h2>বেতন ও লেনদেন</h2>
+  </div><div class="card">
+  <h3>বেতন ব্যবস্থার সেটিংস</h3>
+
+  <div class="form-group">
+    <label>বেতন হিসাবের পদ্ধতি</label>
+    <select id="tfFeeMode">
+      <option value="monthly">মাসিক হিসাব</option>
+      <option value="daily">দিনভিত্তিক হিসাব</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>ভর্তির তারিখ থেকে বেতন দেওয়ার সময় (দিন)</label>
+    <input id="tfBillingDays" type="number"
+      min="1" value="25">
+  </div>
+
+  <div class="form-group">
+    <label>কত দিন আগে সতর্কবার্তা আসবে?</label>
+    <input id="tfWarningDays" type="number"
+      min="0" value="5">
+  </div>
+
+  <button class="btn btn-primary"
+    type="button" onclick="saveFeeSettings()">
+    সেটিংস সংরক্ষণ
+  </button>
   </div>
 
   <div class="card">
@@ -4048,5 +4075,41 @@ saveDatabase();
 refreshAll();
 
     </script>
+  <script>
+function saveFeeSettings(){
+  const mode = document.getElementById("tfFeeMode").value;
+  const billingDays = Math.max(1, Number(
+    document.getElementById("tfBillingDays").value
+  ) || 25);
+  const warningDays = Math.max(0, Number(
+    document.getElementById("tfWarningDays").value
+  ) || 0);
+
+  db.settings = db.settings || {};
+  db.settings.feeMode = mode;
+  db.settings.billingDays = billingDays;
+  db.settings.warningDays = warningDays;
+
+  saveDatabase();
+  alert("বেতনের সেটিংস সংরক্ষিত হয়েছে।");
+}
+
+function loadFeeSettings(){
+  if(!db.settings) return;
+
+  document.getElementById("tfFeeMode").value =
+    db.settings.feeMode || "monthly";
+
+  document.getElementById("tfBillingDays").value =
+    db.settings.billingDays || 25;
+
+  document.getElementById("tfWarningDays").value =
+    db.settings.warningDays ?? 5;
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  loadFeeSettings();
+});
+  </script>
 </body>
 </html>
