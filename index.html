@@ -3702,6 +3702,351 @@ function initializeTeachFlow() {
 initializeTeachFlow();
 
 </script>
+<script>
+// =====================================
+// TEACHFLOW PROFILE, PHOTO AND ID UPDATE
+// =====================================
 
+// ছবি ছোট করে সংরক্ষণ
+function makeSmallPhoto(file){
+  return new Promise((resolve,reject)=>{
+    if(!file) return resolve("");
+
+    if(!file.type.startsWith("image/")){
+      return reject(new Error("ছবির ফাইল নির্বাচন করুন।"));
+    }
+
+    const reader=new FileReader();
+
+    reader.onload=function(){
+      const img=new Image();
+
+      img.onload=function(){
+        const canvas=document.createElement("canvas");
+        const max=320;
+        let w=img.width;
+        let h=img.height;
+
+        if(w>h && w>max){
+          h=Math.round(h*max/w);
+          w=max;
+        }else if(h>max){
+          w=Math.round(w*max/h);
+          h=max;
+        }
+
+        canvas.width=w;
+        canvas.height=h;
+
+        const ctx=canvas.getContext("2d");
+        ctx.drawImage(img,0,0,w,h);
+
+        resolve(canvas.toDataURL("image/jpeg",0.70));
+      };
+
+      img.onerror=()=>reject(new Error("ছবি খোলা যায়নি।"));
+      img.src=reader.result;
+    };
+
+    reader.onerror=()=>reject(new Error("ছবি পড়া যায়নি।"));
+    reader.readAsDataURL(file);
+  });
+}
+
+// স্বয়ংক্রিয় আইডি
+function nextProfileId(type,list){
+  const prefix=type==="student" ? "TF-STU-" : "TF-TCH-";
+  let max=0;
+
+  list.forEach(item=>{
+    const value=String(item.profileId || "");
+    if(value.startsWith(prefix)){
+      const n=parseInt(value.slice(prefix.length),10);
+      if(Number.isFinite(n)) max=Math.max(max,n);
+    }
+  });
+
+  return prefix+String(max+1).padStart(4,"0");
+}
+
+// ছবি নির্বাচন করলে Preview
+function setupPhotoPreview(inputId,previewId){
+  const input=document.getElementById(inputId);
+  const preview=document.getElementById(previewId);
+
+  if(!input || !preview) return;
+
+  input.addEventListener("change",function(){
+    const file=this.files[0];
+
+    if(!file){
+      preview.style.display="none";
+      return;
+    }
+
+    if(!file.type.startsWith("image/")){
+      alert("শুধু ছবি নির্বাচন করুন।");
+      this.value="";
+      preview.style.display="none";
+      return;
+    }
+
+    const reader=new FileReader();
+    reader.onload=()=>{
+      preview.src=reader.result;
+      preview.style.display="block";
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+setupPhotoPreview("studentPhoto","studentPhotoPreview");
+setupPhotoPreview("teacherPhoto","teacherPhotoPreview");
+
+// শিক্ষার্থী সংরক্ষণ
+const studentFormNew=document.getElementById("studentForm");
+
+studentFormNew.addEventListener("submit",async function(e){
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const name=document.getElementById("studentName").value.trim();
+  if(!name){
+    alert("শিক্ষার্থীর নাম লিখুন।");
+    return;
+  }
+
+  const file=document.getElementById("studentPhoto").files[0];
+
+  try{
+    const photo=await makeSmallPhoto(file);
+
+    const student={
+      id:makeId(),
+      profileId:nextProfileId("student",db.students),
+      roll:document.getElementById("studentRoll").value.trim(),
+      photo,
+      name,
+      phone:document.getElementById("studentPhone").value.trim(),
+      guardianName:document.getElementById("guardianName").value.trim(),
+      guardianPhone:document.getElementById("guardianPhone").value.trim(),
+      classId:document.getElementById("studentClass").value,
+      admissionDate:document.getElementById("admissionDate").value,
+      monthlyFee:Number(document.getElementById("monthlyFee").value || 0),
+      archived:false,
+      createdAt:today()
+    };
+
+    db.students.push(student);
+
+    if(!saveDatabase()){
+      db.students.pop();
+      return;
+    }
+
+    this.reset();
+    document.getElementById("admissionDate").value=today();
+    document.getElementById("monthlyFee").value=0;
+    document.getElementById("studentPhotoPreview").style.display="none";
+
+    refreshAll();
+    alert("শিক্ষার্থী সংরক্ষণ হয়েছে। আইডি: "+student.profileId);
+
+  }catch(error){
+    alert(error.message || "ছবি সংরক্ষণ করা যায়নি।");
+  }
+},true);
+
+// শিক্ষকের তথ্য সংরক্ষণ
+const teacherFormNew=document.getElementById("teacherForm");
+
+teacherFormNew.addEventListener("submit",async function(e){
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const name=document.getElementById("teacherName").value.trim();
+  if(!name){
+    alert("শিক্ষকের নাম লিখুন।");
+    return;
+  }
+
+  const file=document.getElementById("teacherPhoto").files[0];
+
+  try{
+    const photo=await makeSmallPhoto(file);
+
+    const teacher={
+      id:makeId(),
+      profileId:nextProfileId("teacher",db.teachers),
+      photo,
+      name,
+      phone:document.getElementById("teacherPhone").value.trim(),
+      subject:document.getElementById("teacherSubject").value.trim()
+    };
+
+    db.teachers.push(teacher);
+
+    if(!saveDatabase()){
+      db.teachers.pop();
+      return;
+    }
+
+    this.reset();
+    document.getElementById("teacherPhotoPreview").style.display="none";
+
+    refreshAll();
+    alert("শিক্ষক সংরক্ষণ হয়েছে। আইডি: "+teacher.profileId);
+
+  }catch(error){
+    alert(error.message || "ছবি সংরক্ষণ করা যায়নি।");
+  }
+},true);
+
+// শিক্ষার্থীর তালিকায় ছবি, আইডি ও রোল
+function renderStudents(){
+  const search=(document.getElementById("studentSearch")?.value || "")
+    .toLowerCase();
+
+  const list=db.students.filter(s=>
+    !s.archived &&
+    (
+      (s.name || "").toLowerCase().includes(search) ||
+      (s.phone || "").includes(search) ||
+      (s.profileId || "").toLowerCase().includes(search) ||
+      (s.roll || "").toLowerCase().includes(search)
+    )
+  );
+
+  const body=document.getElementById("studentTable");
+
+  if(!list.length){
+    body.innerHTML='<tr><td colspan="7" class="empty-message">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>';
+    return;
+  }
+
+  body.innerHTML=list.map(s=>{
+    const cls=getById(db.classes,s.classId);
+
+    return `
+      <tr>
+        <td>
+          <img src="${s.photo || ""}"
+            style="width:42px;height:42px;border-radius:50%;object-fit:cover;${s.photo?"":"display:none;"}">
+          <br>${safeText(s.name)}
+        </td>
+        <td>${safeText(s.profileId || "-")}</td>
+        <td>${safeText(s.roll || "-")}</td>
+        <td>${safeText(cls?.name || "নির্ধারিত নয়")}</td>
+        <td>${safeText(s.phone || "-")}</td>
+        <td>${money(s.monthlyFee)}</td>
+        <td>
+          <button class="btn btn-light btn-small"
+            onclick="editStudent('${s.id}')">এডিট</button>
+          <button class="btn btn-danger btn-small"
+            onclick="archiveStudent('${s.id}')">আর্কাইভ</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// শিক্ষকের তালিকায় ছবি ও আইডি
+function renderTeachers(){
+  const body=document.getElementById("teacherTable");
+
+  if(!db.teachers.length){
+    body.innerHTML='<tr><td colspan="5" class="empty-message">কোনো শিক্ষক যোগ করা হয়নি।</td></tr>';
+    return;
+  }
+
+  body.innerHTML=db.teachers.map(t=>`
+    <tr>
+      <td>
+        <img src="${t.photo || ""}"
+          style="width:42px;height:42px;border-radius:50%;object-fit:cover;${t.photo?"":"display:none;"}">
+        <br>${safeText(t.name)}
+      </td>
+      <td>${safeText(t.profileId || "-")}</td>
+      <td>${safeText(t.phone || "-")}</td>
+      <td>${safeText(t.subject || "-")}</td>
+      <td>
+        <button class="btn btn-light btn-small"
+          onclick="editTeacher('${t.id}')">এডিট</button>
+        <button class="btn btn-danger btn-small"
+          onclick="deleteTeacher('${t.id}')">মুছুন</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+// শিক্ষার্থীর তথ্য সম্পাদনা
+function editStudent(id){
+  const s=getById(db.students,id);
+  if(!s) return;
+
+  const name=prompt("শিক্ষার্থীর নাম:",s.name);
+  if(name===null || !name.trim()) return;
+
+  const roll=prompt("রোল নম্বর:",s.roll || "");
+  if(roll===null) return;
+
+  const phone=prompt("মোবাইল নম্বর:",s.phone || "");
+  if(phone===null) return;
+
+  const fee=prompt("মাসিক বেতন:",s.monthlyFee);
+  if(fee===null || fee.trim()==="" ||
+     !Number.isFinite(Number(fee)) || Number(fee)<0){
+    alert("সঠিক বেতনের পরিমাণ লিখুন।");
+    return;
+  }
+
+  s.name=name.trim();
+  s.roll=roll.trim();
+  s.phone=phone.trim();
+  s.monthlyFee=Number(fee);
+
+  saveDatabase();
+  refreshAll();
+  alert("শিক্ষার্থীর তথ্য আপডেট হয়েছে।");
+}
+
+// শিক্ষকের তথ্য সম্পাদনা
+function editTeacher(id){
+  const t=getById(db.teachers,id);
+  if(!t) return;
+
+  const name=prompt("শিক্ষকের নাম:",t.name);
+  if(name===null || !name.trim()) return;
+
+  const phone=prompt("মোবাইল নম্বর:",t.phone || "");
+  if(phone===null) return;
+
+  const subject=prompt("বিষয় / দায়িত্ব:",t.subject || "");
+  if(subject===null) return;
+
+  t.name=name.trim();
+  t.phone=phone.trim();
+  t.subject=subject.trim();
+
+  saveDatabase();
+  refreshAll();
+  alert("শিক্ষকের তথ্য আপডেট হয়েছে।");
+}
+
+// পুরোনো রেকর্ডে আইডি ও রোল যোগ
+db.students.forEach(s=>{
+  if(!s.profileId) s.profileId=nextProfileId("student",db.students);
+  if(!s.roll) s.roll="";
+});
+
+db.teachers.forEach(t=>{
+  if(!t.profileId) t.profileId=nextProfileId("teacher",db.teachers);
+  if(!t.photo) t.photo="";
+});
+
+saveDatabase();
+refreshAll();
+
+    </script>
 </body>
 </html>
