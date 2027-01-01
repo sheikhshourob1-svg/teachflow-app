@@ -967,6 +967,36 @@ tr:hover td{
       </table>
     </div>
   </div>
+  <!-- মাঝপথে শিক্ষার্থী চলে গেলে বেতনের হিসাব -->
+<div class="card">
+  <h3>শিক্ষার্থী চলে যাওয়ার চূড়ান্ত বেতন হিসাব</h3>
+
+  <div class="form-grid">
+
+    <div class="form-group">
+      <label>শিক্ষার্থী নির্বাচন করুন</label>
+      <select id="tfExitStudent">
+        <option value="">শিক্ষার্থী নির্বাচন করুন</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>শেষ পড়ার তারিখ</label>
+      <input type="date" id="tfExitDate">
+    </div>
+
+  </div>
+
+  <br>
+
+  <button class="btn btn-primary"
+    type="button"
+    onclick="calculateExitFee()">
+    চূড়ান্ত বেতন হিসাব করুন
+  </button>
+
+  <div id="tfExitResult" style="margin-top:15px"></div>
+</div>
 </section>
 
 <!-- HOMEWORK -->
@@ -4111,5 +4141,247 @@ document.addEventListener("DOMContentLoaded", function(){
   loadFeeSettings();
 });
   </script>
+  <script>
+// =====================================
+// TEACHFLOW FINAL FEE CALCULATOR
+// =====================================
+
+// শিক্ষার্থীর তালিকা দেখানো
+function refreshExitStudentSelect(){
+  const select = document.getElementById("tfExitStudent");
+  if(!select) return;
+
+  const selected = select.value;
+
+  select.innerHTML =
+    '<option value="">শিক্ষার্থী নির্বাচন করুন</option>';
+
+  (db.students || []).forEach(student=>{
+    const option = document.createElement("option");
+    option.value = student.id;
+    option.textContent =
+      student.name + (student.archived ? " (আর্কাইভ)" : "");
+    select.appendChild(option);
+  });
+
+  select.value = selected;
+
+  if(!select.dataset.exitReady){
+    select.addEventListener("change", setExitStartDate);
+    select.dataset.exitReady = "yes";
+  }
+}
+
+// ভর্তি শুরুর তারিখের ইনপুট যোগ
+function addExitStartDateField(){
+  const select = document.getElementById("tfExitStudent");
+  if(!select) return;
+
+  const grid = select.closest(".form-grid");
+  if(!grid || document.getElementById("tfExitStartDate")) return;
+
+  const field = document.createElement("div");
+  field.className = "form-group";
+  field.innerHTML = `
+    <label>এই ভর্তি পর্বের শুরুর তারিখ</label>
+    <input type="date" id="tfExitStartDate">
+  `;
+
+  grid.insertBefore(field, grid.firstChild);
+}
+
+// নির্বাচিত শিক্ষার্থীর ভর্তি তারিখ বসানো
+function setExitStartDate(){
+  const studentId =
+    document.getElementById("tfExitStudent").value;
+
+  const student = getById(db.students, studentId);
+  const start = document.getElementById("tfExitStartDate");
+
+  if(start){
+    start.value = student ? (student.admissionDate || "") : "";
+  }
+
+  const result = document.getElementById("tfExitResult");
+  if(result) result.innerHTML = "";
+}
+
+// তারিখের পার্থক্য
+function tfDaysBetween(start, end){
+  const a = new Date(start + "T00:00:00Z");
+  const b = new Date(end + "T00:00:00Z");
+  return Math.round((b-a)/86400000) + 1;
+}
+
+// চূড়ান্ত বেতন হিসাব
+function calculateExitFee(){
+
+  const studentId =
+    document.getElementById("tfExitStudent").value;
+
+  const start =
+    document.getElementById("tfExitStartDate")?.value;
+
+  const end =
+    document.getElementById("tfExitDate").value;
+
+  const result =
+    document.getElementById("tfExitResult");
+
+  const student = getById(db.students, studentId);
+
+  if(!student){
+    alert("প্রথমে শিক্ষার্থী নির্বাচন করুন।");
+    return;
+  }
+
+  if(!start || !end || end < start){
+    alert("সঠিক শুরুর ও শেষ তারিখ নির্বাচন করুন।");
+    return;
+  }
+
+  const monthlyFee = Number(student.monthlyFee || 0);
+
+  if(monthlyFee <= 0){
+    alert("এই শিক্ষার্থীর মাসিক বেতন নির্ধারণ করা নেই।");
+    return;
+  }
+
+  // প্রতিটি মাসের প্রকৃত দিনের ভিত্তিতে বেতন
+  let totalFee = 0;
+  let totalDays = 0;
+
+  const first = new Date(start + "T00:00:00Z");
+  const last = new Date(end + "T00:00:00Z");
+
+  let year = first.getUTCFullYear();
+  let month = first.getUTCMonth();
+
+  while(
+    year < last.getUTCFullYear() ||
+    (year === last.getUTCFullYear() &&
+     month <= last.getUTCMonth())
+  ){
+
+    const daysInMonth =
+      new Date(Date.UTC(year, month + 1, 0))
+      .getUTCDate();
+
+    const monthStart =
+      new Date(Date.UTC(year, month, 1));
+
+    const monthEnd =
+      new Date(Date.UTC(year, month + 1, 0));
+
+    const actualStart =
+      first > monthStart ? first : monthStart;
+
+    const actualEnd =
+      last < monthEnd ? last : monthEnd;
+
+    const days =
+      Math.max(0, Math.round(
+        (actualEnd - actualStart) / 86400000
+      ) + 1);
+
+    if(days > 0){
+      totalDays += days;
+      totalFee += monthlyFee * days / daysInMonth;
+    }
+
+    month++;
+
+    if(month > 11){
+      month = 0;
+      year++;
+    }
+  }
+
+  totalFee = Math.round(totalFee * 100) / 100;
+
+  // শুরুর মাসের আগের বকেয়া
+  const startMonth = start.slice(0,7);
+  const endMonth = end.slice(0,7);
+
+  let oldDue = 0;
+  let paidDuringPeriod = 0;
+
+  (db.fees || []).forEach(fee=>{
+
+    if(fee.studentId !== studentId) return;
+
+    const feeMonth = String(fee.month || "");
+
+    if(feeMonth < startMonth){
+      oldDue += Math.max(
+        0,
+        Number(fee.amount || 0) -
+        Number(fee.paid || 0)
+      );
+    }
+
+    if(feeMonth >= startMonth && feeMonth <= endMonth){
+
+      if(fee.transactions && fee.transactions.length){
+
+        fee.transactions.forEach(tx=>{
+          if(tx.date >= start && tx.date <= end){
+            paidDuringPeriod += Number(tx.amount || 0);
+          }
+        });
+
+      }else{
+        paidDuringPeriod += Number(fee.paid || 0);
+      }
+    }
+  });
+
+  const totalPayable = totalFee + oldDue;
+  const balance = totalPayable - paidDuringPeriod;
+
+  const dueText = balance > 0
+    ? "বকেয়া দিতে হবে: " + money(balance)
+    : balance < 0
+      ? "অগ্রিম জমা আছে: " + money(Math.abs(balance))
+      : "সম্পূর্ণ পরিশোধ হয়েছে।";
+
+  result.innerHTML = `
+    <div class="card" style="background:#f3f5fa">
+      <h3>চূড়ান্ত বেতন হিসাব</h3>
+
+      <p>শিক্ষার্থী: <strong>${safeText(student.name)}</strong></p>
+      <p>মোট পড়ার দিন: <strong>${totalDays} দিন</strong></p>
+      <p>এই সময়ের বেতন: <strong>${money(totalFee)}</strong></p>
+      <p>আগের বকেয়া: <strong>${money(oldDue)}</strong></p>
+      <p>মোট প্রাপ্য: <strong>${money(totalPayable)}</strong></p>
+      <p>এই সময়ের জমা: <strong>${money(paidDuringPeriod)}</strong></p>
+
+      <hr>
+
+      <h3>${dueText}</h3>
+
+      <p style="font-size:11px;color:#718096">
+        এই হিসাব শুধু প্রদর্শনের জন্য।
+        কোনো পুরোনো লেনদেন পরিবর্তন করা হয়নি।
+      </p>
+    </div>
+  `;
+}
+
+// মূল শিক্ষার্থী তালিকা আপডেট হলে
+// চূড়ান্ত হিসাবের তালিকাও আপডেট হবে
+if(typeof window.populateAllSelects === "function"){
+  const oldPopulateAllSelects = window.populateAllSelects;
+
+  window.populateAllSelects = function(){
+    oldPopulateAllSelects();
+    refreshExitStudentSelect();
+  };
+}
+
+// শুরুতে চালু
+addExitStartDateField();
+refreshExitStudentSelect();
+        </script>
 </body>
 </html>
