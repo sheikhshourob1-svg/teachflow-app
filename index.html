@@ -628,7 +628,17 @@ tr:hover td{
         <div class="form-group">
           <label>শিক্ষার্থীর নাম *</label>
           <input id="studentName" required>
-        </div>
+        </div><div class="form-group">
+  <label>রোল নম্বর</label>
+  <input id="studentRoll" type="text" placeholder="যেমন: 01">
+</div>
+
+<div class="form-group">
+  <label>প্রোফাইল ছবি</label>
+  <input id="studentPhoto" type="file" accept="image/*">
+  <img id="studentPhotoPreview"
+       style="width:85px;height:85px;object-fit:cover;border-radius:50%;display:none;">
+</div>
 
         <div class="form-group">
           <label>মোবাইল নম্বর</label>
@@ -717,6 +727,11 @@ tr:hover td{
         <div class="form-group">
           <label>শিক্ষকের নাম *</label>
           <input id="teacherName" required>
+        </div><div class="form-group">
+  <label>প্রোফাইল ছবি</label>
+  <input id="teacherPhoto" type="file" accept="image/*">
+  <img id="teacherPhotoPreview"
+       style="width:85px;height:85px;object-fit:cover;border-radius:50%;display:none;">
         </div>
 
         <div class="form-group">
