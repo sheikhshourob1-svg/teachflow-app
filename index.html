@@ -1,1 +1,179 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
+<title>TeachFlow</title>
+<style>
+:root{--navy:#102b50;--blue:#1769aa;--gold:#e3b341;--bg:#f2f6fb;--ink:#1d2a3a;--green:#16845b;--red:#bd3c45}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(125deg,#0b1e38,#174d7d 65%,#d2a63b);color:white;padding:15px;display:flex;align-items:center;gap:12px}
+.logo{width:58px;height:58px;object-fit:cover;border-radius:13px;border:2px solid #f4d477;background:#fff}
+.brand h2{margin:0;font-size:23px}.brand small{color:#ffe5a1}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:#17385d;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;background:#28547e;padding:10px 12px}
+main{max-width:1200px;margin:auto;padding:13px}.page{display:none}.page.active{display:block}
+.card,.stat{background:white;border-radius:12px;padding:14px;margin:0 0 13px;box-shadow:0 3px 12px #1232}
+h3{color:#17385d;margin:4px 0 13px}h4{margin:8px 0}
+input,select,textarea{width:100%;padding:11px;margin:5px 0 11px;border:1px solid #c8d3df;border-radius:8px;font-size:15px;background:#fff;color:#172536}
+label{font-size:14px;font-weight:bold}button{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:#fff;cursor:pointer;margin:2px}
+button.green{background:var(--green)}button.gold{background:#a87913}button.danger{background:var(--red)}button.light{background:#e7eef7;color:#17385d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.stat{margin:0}.stat strong{display:block;font-size:23px;margin-top:7px;color:#164f82}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.muted{color:#64748b;font-size:13px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th,td{padding:8px;border:1px solid #dbe2ea;text-align:left;vertical-align:top}th{background:#eaf0f7}
+.actions{display:flex;flex-wrap:wrap;gap:5px}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#eaf2fb;color:#174d7d;font-size:12px}
+.notice{background:#fff7df;border-left:4px solid var(--gold);padding:10px;border-radius:7px;margin:10px 0}
+footer{text-align:center;padding:22px;color:#65758a;font-size:12px}
+.hidden{display:none!important}.subnav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+@media(max-width:600px){header{padding:11px}.logo{width:48px;height:48px}main{padding:9px}.card{padding:11px}table{font-size:12px}}
+@media print{nav,header,.no-print,button{display:none!important}body{background:white}.page{display:none!important}.page.active{display:block!important}.card{box-shadow:none;border:0}.print-area{display:block!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo" style="display:grid;place-items:center;color:#17385d;font-weight:900;font-size:20px">TF</div>
+<div class="brand"><h2>TeachFlow</h2><small>Learn • Grow • Achieve</small></div>
+</header>
+<nav class="no-print">
+<button onclick="showPage('dashboard')">ড্যাশবোর্ড</button><button onclick="showPage('students')">শিক্ষার্থী</button>
+<button onclick="showPage('teachers')">শিক্ষক</button><button onclick="showPage('classes')">ক্লাস ও বিষয়</button>
+<button onclick="showPage('attendance')">উপস্থিতি</button><button onclick="showPage('fees')">বেতন</button>
+<button onclick="showPage('homework')">হোমওয়ার্ক</button><button onclick="showPage('exams')">পরীক্ষা</button>
+<button onclick="showPage('reports')">রিপোর্ট</button><button onclick="showPage('rewards')">পুরস্কার</button><button onclick="showPage('settings')">সেটিংস</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h3>ড্যাশবোর্ড</h3><div class="grid">
+<div class="stat">সক্রিয় শিক্ষার্থী<strong id="totalStudents">0</strong></div><div class="stat">শিক্ষক<strong id="totalTeachers">0</strong></div>
+<div class="stat">আজ উপস্থিত<strong id="todayPresent">0</strong></div><div class="stat">মোট বকেয়া<strong id="totalDue">৳0</strong></div>
+<div class="stat">আর্কাইভ<strong id="archivedCount">0</strong></div><div class="stat">আজকের তারিখ<strong id="todayText">—</strong></div></div>
+<div class="card"><h3>নতুন ভর্তি ও রিমাইন্ডার</h3><div id="reminders">কোনো তথ্য নেই</div></div>
+<div class="card"><h3>দ্রুত কাজ</h3><div class="actions"><button onclick="showPage('students')">শিক্ষার্থী ভর্তি</button><button onclick="showPage('attendance')">উপস্থিতি নিন</button><button onclick="showPage('fees')">বেতন আদায়</button><button onclick="showPage('exams')">ফলাফল যোগ</button></div></div>
+</section>
 
+<section id="students" class="page"><h3>শিক্ষার্থী ব্যবস্থাপনা</h3>
+<div class="card"><h4>নতুন শিক্ষার্থী ভর্তি / সম্পাদনা</h4><input type="hidden" id="studentId">
+<div class="row"><div><label>শিক্ষার্থীর নাম</label><input id="studentName" placeholder="নাম"></div><div><label>মোবাইল</label><input id="studentPhone" placeholder="মোবাইল নম্বর"></div></div>
+<div class="row"><div><label>অভিভাবকের নম্বর</label><input id="guardianPhone" placeholder="অভিভাবকের নম্বর"></div><div><label>ভর্তির তারিখ</label><input type="date" id="admissionDate"></div></div>
+<div class="row"><div><label>মাসিক বেতন</label><input type="number" id="studentFee" min="0" placeholder="টাকা"></div><div><label>শ্রেণি / ব্যাচ</label><select id="studentClass"><option value="">নির্বাচন</option></select></div></div>
+<button class="green" onclick="addStudent()">সংরক্ষণ / ভর্তি</button><button class="light" onclick="clearStudentForm()">ফর্ম পরিষ্কার</button></div>
+<div class="card"><div class="row"><input id="studentSearch" placeholder="নাম বা নম্বর দিয়ে খুঁজুন" oninput="renderStudents()"><select id="studentView" onchange="renderStudents()"><option value="active">সক্রিয় শিক্ষার্থী</option><option value="archived">আর্কাইভ শিক্ষার্থী</option><option value="all">সব শিক্ষার্থী</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>নাম ও ফোন</th><th>ভর্তি</th><th>শ্রেণি</th><th>বেতন</th><th>কাজ</th></tr></thead><tbody id="studentList"></tbody></table></div></div><section id="teachers" class="page">
+<h3>শিক্ষক ব্যবস্থাপনা</h3>
+<div class="card">
+<input id="teacherName" placeholder="শিক্ষকের নাম">
+<input id="teacherPhone" placeholder="মোবাইল">
+<input id="teacherSubject" placeholder="বিষয়">
+<select id="teacherClass"><option value="">শ্রেণি / ব্যাচ</option></select>
+<button class="green" onclick="addTeacher()">শিক্ষক যোগ</button>
+</div>
+<div class="card table-wrap">
+<table>
+<thead><tr><th>নাম</th><th>মোবাইল</th><th>বিষয়</th><th>শ্রেণি</th><th>কাজ</th></tr></thead>
+<tbody id="teacherList"></tbody>
+</table>
+</div>
+</section>
+
+<section id="classes" class="page">
+<h3>ক্লাস ও বিষয়</h3>
+<div class="row">
+<div class="card">
+<h4>শ্রেণি / ব্যাচ যোগ</h4>
+<input id="className" placeholder="যেমন: ষষ্ঠ শ্রেণি">
+<button onclick="addClass()">যোগ করুন</button>
+<div id="classList"></div>
+</div>
+<div class="card">
+<h4>বিষয় যোগ</h4>
+<input id="subjectName" placeholder="বিষয়ের নাম">
+<button onclick="addSubject()">যোগ করুন</button>
+<div id="subjectList"></div>
+</div>
+</div>
+</section>
+
+<section id="attendance" class="page">
+<h3>উপস্থিতি ব্যবস্থাপনা</h3>
+<div class="card">
+<div class="row">
+<div><label>তারিখ</label><input type="date" id="attendanceDate" onchange="renderAttendance()"></div>
+<div><label>শ্রেণি</label><select id="attendanceClass" onchange="renderAttendance()"><option value="">সব শ্রেণি</option></select></div>
+</div>
+<div id="attendanceList"></div>
+<button class="green" onclick="saveAttendance()">উপস্থিতি সংরক্ষণ</button>
+</div>
+<div class="card">
+<h4>উপস্থিতির হার</h4>
+<div id="attendanceSummary"></div>
+</div>
+</section>
+
+<section id="fees" class="page">
+<h3>বেতন ও লেনদেন</h3>
+<div class="card">
+<label>বেতন মাস</label>
+<input type="month" id="feeMonth">
+<button onclick="generateFees()">সক্রিয় শিক্ষার্থীদের বেতন তৈরি</button>
+<div id="feeSummary"></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>শিক্ষার্থী</th><th>মোট</th><th>জমা</th><th>বকেয়া</th><th>কাজ</th></tr></thead>
+<tbody id="feeList"></tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<h4>চূড়ান্ত বেতন হিসাব</h4>
+<select id="finalStudent"></select>
+<label>শেষ ক্লাসের তারিখ</label>
+<input type="date" id="lastStudyDate">
+<button onclick="calculateFinalFee()">হিসাব তৈরি</button>
+<div id="finalFeeResult"></div>
+</div>
+<div class="card">
+<h4>বেতন লেনদেনের ইতিহাস</h4>
+<select id="historyStudent" onchange="renderFeeHistory()"></select>
+<div id="feeHistory"></div>
+</div>
+</section>
+
+<section id="homework" class="page">
+<h3>হোমওয়ার্ক</h3>
+<div class="card">
+<select id="homeworkClass"><option value="">শ্রেণি / ব্যাচ</option></select>
+<input type="date" id="homeworkDate">
+<input id="homeworkSubject" placeholder="বিষয়">
+<textarea id="homeworkDetails" placeholder="বাড়ির কাজ লিখুন"></textarea>
+<button class="green" onclick="addHomework()">সংরক্ষণ</button>
+</div>
+<div id="homeworkList"></div>
+</section>
+
+<section id="exams" class="page">
+<h3>পরীক্ষা ও সমন্বিত ফলাফল</h3>
+<div class="card">
+<h4>এক পরীক্ষার একাধিক বিষয়ের নম্বর যোগ করুন</h4>
+<div class="row">
+<input id="examName" placeholder="পরীক্ষার নাম (যেমন: জানুয়ারি মাসিক)">
+<input type="date" id="examDate">
+<select id="examStudent"></select>
+</div>
+<div class="row">
+<select id="examSubject"><option value="">বিষয় নির্বাচন</option></select>
+<input type="number" id="examMarks" placeholder="প্রাপ্ত নম্বর" min="0">
+<input type="number" id="examTotal" placeholder="পূর্ণ নম্বর" min="1">
+</div>
+<button class="green" onclick="saveExam()">বিষয়ের নম্বর সংরক্ষণ</button>
+<p class="muted">একই পরীক্ষা ও শিক্ষার্থীর জন্য প্রতিটি বিষয় আলাদাভাবে যোগ করো।</p>
+</div>
+<div class="card">
+<h4>ফলাফল দেখুন / প্রিন্ট</h4>
+<div class="row">
+<select id="examFilterStudent" onchange="renderExams()"></select>
+<select id="examFilterName" onchange="renderExams()"><option value="">সব পরীক্ষা</option></select>
+</div>
+<div id="examList"></div>
+<button class="gold" onclick="printExamResults()">নির্বাচিত ফলাফল প্রিন্ট</button>
+</div>
+</section>
