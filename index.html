@@ -1950,7 +1950,23 @@ function findFee(studentId,month){
   return db.fees.find(f=>
     f.studentId===studentId && f.month===month
   );
+}function autoFillStudentFee(){
+  const select=document.getElementById("feeStudent");
+  const amountInput=document.getElementById("feeAmount");
+
+  if(!select || !amountInput) return;
+
+  const student=getById(db.students,select.value);
+
+  if(student){
+    amountInput.value=Number(student.monthlyFee || 0);
+  }else{
+    amountInput.value="";
+  }
 }
+
+document.getElementById("feeStudent")
+  ?.addEventListener("change",autoFillStudentFee);
 
 function saveFee(){
   const studentId=document.getElementById("feeStudent").value;
@@ -2150,8 +2166,23 @@ function printReceipt(feeId,date,paid){
 ================================= */
 
 function calculateTotalDue(){
-  return db.fees.reduce((total,fee)=>
-    total+feeDue(fee),0
+  const balances={};
+
+  (db.fees || []).forEach(fee=>{
+    const id=fee.studentId;
+
+    if(!balances[id]){
+      balances[id]=0;
+    }
+
+    balances[id]+=
+      Number(fee.amount || 0)-
+      Number(fee.paid || 0);
+  });
+
+  return Object.values(balances).reduce(
+    (total,balance)=>total+Math.max(0,balance),
+    0
   );
 }
 
@@ -2278,7 +2309,6 @@ function deleteHomework(id){
 /* =================================
    EXAM MANAGEMENT
 ================================= */
-
 function createExam(){
   const name=document.getElementById("examName").value.trim();
   const classId=document.getElementById("examClass").value;
